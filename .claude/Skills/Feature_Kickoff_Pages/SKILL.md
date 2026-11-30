@@ -11,7 +11,9 @@ description: >-
   and for each supplier the run logs (NDC_Integration/Artifacts/Logs/*.jsonl) and the bug sheet (.xlsx/.csv
   ADO export). Numbers come only from scripts; severity and critical-bug descriptions are never invented.
   Use when asked for a kickoff, review, walkthrough, demo or results page for a feature, for the PO or the
-  team, or to refresh one after a new run. Re-Issue is the worked example (NDC_Integration/Artifacts/Kickoff/Re-Issue/).
+  team, or to refresh one after a new run, or to add a newly tested supplier to an existing feature's pages
+  (it first asks: new feature, or existing feature + new supplier / refreshed results?). Re-Issue is the
+  worked example (NDC_Integration/Artifacts/Kickoff/Re-Issue/).
   Not for running tests (Execute_Test_cases), writing bug reports (Generate_Bug_Report) or the per-run QA
   report (Generate_QA_Report).
 ---
@@ -27,9 +29,49 @@ One workspace per feature, two scripts, three templates. The worked example is R
 | Kickoff content schema, results config, screen CSS classes | `references/feature-config.md` |
 | Numbers: categories, verdicts, bugs, severity, pop-up content | `scripts/build-results-data.js` |
 | Render + check every page | `scripts/build-pages.js <workspace>` |
+| List workspaces, add or refresh a supplier | `scripts/workspace.js list \| show \| add-supplier \| refresh-supplier` |
 | Templates (do not edit per feature) | `templates/kickoff.html`, `kickoff.css`, `sp-component.html`, `supplier-wrapper.html` |
 
-## Step 0 — Inputs (ask, don't default: CLAUDE.md rule 5)
+## Step 0 — New or existing feature? (always ask first)
+
+Run `node .claude/Skills/Feature_Kickoff_Pages/scripts/workspace.js list` to see which features already have pages,
+their suppliers and their live links. Then ask with AskUserQuestion, even if the request seems clear:
+
+**"Is this a new feature, or an existing feature?"**
+1. **New feature.** Build everything: Steps 0a → 6.
+2. **Existing feature: add a new supplier's results** (e.g. AJet after Oman Air and Aegean). Follow *Add a supplier* below.
+3. **Existing feature: refresh results** (a new run or a new bug sheet for a supplier already on the pages). Follow *Refresh* below.
+
+For 2 and 3, also ask **which feature**, showing the names from `workspace.js list`. If the feature the user names
+has no workspace, it is a new feature; say so and switch to option 1.
+
+### Add a supplier to an existing feature
+
+1. Ask for the new supplier's inputs (code, display name, run logs, bug sheet, run label, and any chips that differ
+   from the feature's). Never guess them.
+2. `node .claude/Skills/Feature_Kickoff_Pages/scripts/workspace.js add-supplier <Feature> --code <Code> --name "<Name>" --logs <a.jsonl,b.jsonl> --bug-sheet <sheet> --run-label "<…>"`
+   It refuses a code that is already there, missing inputs and paths that don't exist. Use `--dry-run` first if unsure.
+3. Run Step 2's data script. Exit 2 lists **only the new supplier's** unclassified bugs and critical bugs without
+   descriptions. Add those to `severity.json` / `critical-details.json`; get the user's OK on the new Critical list.
+   Never change another supplier's entries.
+4. **Check `feature.json` for text that names the suppliers** (summary tiles, scope "in", timeline steps such as
+   "Add AJet", rules that say "the three suppliers"). Show the user the lines that should change and edit them only
+   after the user agrees.
+5. Build (Step 4), then publish (Step 5) using `published.json`:
+   - `kickoff.html` with its existing `url`. The link stays the same and gains the new supplier's tab.
+   - the new `<Code>-results.html` as a **new** Artifact; add its link to `published.json`.
+   - existing suppliers' pages: republish with their `url` only if the shared template changed; their numbers do not change.
+6. Hand-over: the new supplier's numbers and critical list, the comparison row it now has next to the others, and
+   the links (same kickoff link, one new page).
+
+### Refresh an existing supplier
+
+`workspace.js refresh-supplier <Feature> --code <Code> [--logs …] [--bug-sheet …] [--run-label …]`, then Steps 2 → 6.
+New bugs in the sheet go through the same severity and critical-detail decisions. Republish the kickoff and that
+supplier's page with their existing `url`s. In the hand-over, say what changed against the last build: compare
+the new `results-data.json` with the committed one (totals and bug counts).
+
+## Step 0a — Inputs for a new feature (ask, don't default: CLAUDE.md rule 5)
 
 Required. If any is missing, ask in one message and wait:
 
@@ -108,7 +150,9 @@ Re-run with `--enable-logging=stderr --v=0` and check there is no `Uncaught` or 
 
 Publish with the Artifact tool: `kickoff.html` and each `<Code>-results.html`. On the first publish pass
 `icon` (`ticket` for the kickoff, `chart` for results) and a one-sentence `description`.
-Record every URL in `<ws>/published.json`. To update later, pass that `url` so the link stays the same.
+Record every URL in `<ws>/published.json`, keyed by file name. **Before publishing, always read `published.json`.**
+A file that already has a link is published with that `url`, so the link stays the same. Only a file with no link
+becomes a new Artifact, and its link is added to `published.json`.
 The pages are private until the user shares them; say so.
 
 ## Step 6 — Hand-over message
