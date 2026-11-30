@@ -30,7 +30,7 @@ Load only the file for the supplier you are testing.
 | FlyAdeal | EGY | supplier-integration | SeatMap + Book with bundles; no Hold | 2026-10-11 | [FlyAdeal.md](FlyAdeal.md) |
 | OmanAirV17 | EGY (collection env, unverified) | stg-ne-2 (collection env) | Reissue supplier (SPEC §2.16); owner rules only, not yet called | 2026-11-22 (owner, not live) | [OmanAirV17.md](OmanAirV17.md) |
 | AegeanV21 | unknown | unknown | Reissue supplier (SPEC §2.16); owner rules only, not yet called | 2026-11-22 (owner, not live) | [AegeanV21.md](AegeanV21.md) |
-| Ajet | unknown (enum value unconfirmed) | unknown | Reissue supplier (SPEC §2.16); owner rules only, not yet called | 2026-11-22 (owner, not live) | [Ajet.md](Ajet.md) |
+| Ajet | `AJet` / `EGY` (from the split DTO doc, not yet live) | unknown | Reissue supplier (SPEC §2.16), the only one with passenger split (`isSplitSupported = true`); owner and DTO rules only, not yet called | 2026-11-29 (DTO rev 3, not live) | [Ajet.md](Ajet.md) |
 
 If "Newest fact" is more than 14 days old, re-check live before relying on that file.
 

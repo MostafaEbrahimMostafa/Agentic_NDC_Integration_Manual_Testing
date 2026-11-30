@@ -30,7 +30,7 @@
 
 - Eligibility always returns `isChangeable = true`. It does not evaluate the booking yet, so Reshop/Exchange must reject ineligible bookings. — Last verified: not yet live (source: feature owner, 2026-11-22)
 - Reshop `passengers` must list every passenger of the booking with the same types and counts. — Last verified: not yet live (source: feature owner, 2026-11-22)
-- No passenger split. A split-availability flag will be added later. — Last verified: not yet live (source: feature owner, 2026-11-22)
+- No passenger split: Eligibility returns `isSplitSupported = false` (the default), and a Reshop whose `paxIds` cover only some passengers is rejected with 409 (SPEC §2.16 "Passenger split"). — Last verified: not yet live (source: feature owner 2026-11-22; DTO rev 3, 2026-11-29)
 - Exchange keeps the same PNR and issues new ticket numbers. — Last verified: not yet live (source: feature owner, 2026-11-22)
 - `INFERRED` (collection): Reprice makes no supplier call for OmanAirV17, so Reprice should return the Reshop offer's price. A supplier price change can only show up at Exchange. — Last verified: not yet live (source: collection Reprice description, 2026-11-22)
 - Payment and a Reissue Lookup are out of QA scope. — Last verified: owner decision 2026-11-22

@@ -138,3 +138,74 @@ A SPEC.md addition is a separate task and is not made here.
   - Pricing: supplier change fee and `rulesAndPenalties` penalty present; no discount applied.
   - Regression: existing V2 Book/Hold/Retrieve/Void unchanged.
 - **Out-of-scope / blocked:** the CORE kick-off (process gate); NDCCore itself; V1; discount rule logic (not approved); residual-value handling, link fields, Reissue PNR `bookingStatus`, Review validity, split-failure recovery and the repeat-reissue condition (undecided); every field-level assertion until the contract is shared.
+
+---
+
+## Addendum (2026-11-30): AJet supports passenger split
+
+### Source
+`Resources/Re-Issue_Feature/ajet-reissue-split-dtos.md`, "AJet reissue: DTO changes for changing some of the passengers (split)", **revision 3, final and implemented**, second review of 2026-11-29. It links to an `ajet-reissue.md` that is not in this repo. Nothing below has been checked live by QA yet. The doc cites staging runs UC-06 (42NG4J split to 42NG4R) and UC-26 (2 of 3 passengers split); QA has no logs for them.
+
+### What changes for AJet
+AJet ignores `PaxRefID` in `doReissuePreview` and always quotes and re-issues every passenger of the PNR. To change only some passengers, Exchange first moves them to a new PNR with `doSplit`, then commits on that new PNR.
+
+| Model | Change | Meaning |
+|---|---|---|
+| Eligibility response | new `isSplitSupported` (bool) | `true` for AJet, `false` (the default) for every other supplier |
+| Reshop request `passengers[]` | new optional `paxIds` (string list) per type | Ids of the passengers of that type to change (Retrieve `passengersList` keys). When given, `count` must equal the number of ids |
+| Exchange response | new `originalPnr` (string, nullable) | The PNR the passengers were split from. `pnr` holds the new PNR after a split. Null when there was no split |
+
+Unchanged: the Reshop response, the Reprice response (it returns no PNR), and the Exchange request. There is no `AllowSplit` setting.
+
+| `passengers` | `paxIds` | Result |
+|---|---|---|
+| types + counts | none | All passengers; counts must equal the booking's (as today) |
+| types + counts | cover every passenger | All passengers, no split |
+| types + counts | cover some passengers | **Split reissue.** 409 when `isSplitSupported = false` |
+
+### When the split happens
+- **Reshop** is read-only. It searches only the selected passengers' types and counts.
+- **Reprice** quotes on the parent PNR and changes nothing. The quote (amount due, penalty, price details, payment time limit) is built from the selected passengers' items only.
+- **Exchange** checks that the old segments are live and the selected passengers are still on the parent, previews again and compares the price, takes the per-PNR lock, and only then calls `doSplit`. A price change before the split never splits. After the split it previews on the new PNR, compares the price again and commits once.
+- Exchange is the first response that names the new PNR. Every error raised after the split names the new PNR.
+
+Rules: each id must be a passenger of the order, of the type given (else 409). An infant travels with its adult: selecting one without the other is 409. Abandoning before Exchange changes nothing. A failed split returns the supplier error and changes nothing. A price change after the split returns 409 "The passengers were moved to PNR {new}, but the price changed to {amount} {currency}. Run the reissue reshop again on PNR {new}." with no commit. The same offer cannot split twice (lock, and tombstone in Cache mode).
+
+### Effect on the requirement mapping above
+| # | Claim | Before | Now (AJet only) |
+|---|---|---|---|
+| 8 | Reissue is per ticket | Gap | Partly mapped: per passenger through `paxIds` (DTO rev 3). Not in SPEC. |
+| 9 | Passenger split is supported | Gap | Supported for AJet (`isSplitSupported = true`). Other suppliers: no split. |
+| 11 | A split creates a new PNR; the result is on the new PNR | Gap | Mapped: Exchange `pnr` = new PNR, `originalPnr` = parent. |
+| 12 | PNR linking after a split | Gap | Partly mapped: the link is in the Exchange response only. Link fields in Retrieve are still undecided. |
+| 10 | Multiple reissues | Gap | Unchanged; the DTO doc says the caller "continues on the new PNR". |
+
+### Conflicts
+1. ~~SPEC §2.16 said "No passenger split" and "Reshop `passengers` must list every passenger of the booking".~~ **Resolved 2026-11-30:** SPEC §2.16 now has the split rules (user approved).
+2. ~~SPEC §2.16 wrote the supplier as `Ajet`.~~ **Resolved 2026-11-30:** SPEC uses `AJet` (from the DTO examples; not yet confirmed live).
+3. ~~KB `02_Suppliers/Ajet.md` §3 said "No passenger split" and "Exchange keeps the same PNR".~~ **Resolved 2026-11-30:** KB updated.
+4. **Resolved Q11** (2026-11-17) says the result is always a new Reissue PNR. SPEC §2.16 and the DTO doc say a non-split reissue keeps the same PNR.
+5. Pending case `TC-REISSUE-BIZ-09` (AC-04) waits for "the split flag". The flag (`isSplitSupported`) now exists, and AJet is the first supplier that returns `true`; for split-capable suppliers the case is replaced by the split file below. The other AC-03 pending cases send no `paxIds`, so they stay valid for the non-split path.
+
+### Open questions for the feature owner
+1. Which status code rejects `count` different from the number of `paxIds`: 400 or 409?
+2. Is `paxIds: []` treated as "no ids" or rejected?
+3. Can one request mix types with ids and types without ids (for example ADT with ids, CHD without)?
+4. Can a child be split alone on AJet? (Analysis Q12 says yes; the DTO doc is silent.)
+5. Are duplicate ids rejected? Are ids compared case-sensitively?
+6. Is an invalid id rejected at Reshop, or only at Exchange?
+7. After a split, which `bookingToken` and surname does Retrieve, Eligibility and Void need for the new PNR? Does Retrieve show a link to the other PNR?
+8. "The supplier error is returned as it is" when the split fails: does that include raw supplier text? An earlier OmanAirV17 run returned raw SOAP in 409 messages.
+9. Does the AJet auto-exchange limit (if any) count per PNR, so a split PNR starts again from zero?
+10. Which staging host and selector carry the build?
+
+### SPEC / KB updates (applied 2026-11-30, approved by the user)
+- SPEC §2.16: Sources (DTO doc, marked *DTO 2026-11-29*), Suppliers (enum `AJet`), endpoint table (`isSplitSupported`, `paxIds`, `originalPnr`), Business Logic ("Passenger split" rules replace "No passenger split"; `AJet` only, other suppliers `false`). Also §1.9, §4.6 and the Change Log.
+- KB `02_Suppliers/Ajet.md` (enum, capability row, §3 rules, §5 gotcha), `02_Suppliers/README.md` (Ajet row) and `01_Business/Domain_Glossary.md` (new "Passenger split" entry). Source on every fact: "DTO rev 3, 2026-11-29, not yet live".
+
+### Testable scope (split)
+- File: `NDC_Integration/TestCases/Reissue/Pending_TestCases/Split_Passenger_TestCases.csv`, 66 cases, all `PENDING`, `Not Run`.
+- Suppliers: **every Reissue supplier whose Eligibility returns `isSplitSupported = true`**. The DTO fields are on the common contract (`CI_Reissue*` models), so the cases are written for "the supplier under test", not for AJet. Today AJet is the only split-capable supplier. Run the file once per split-capable supplier, as a supplier-only run, with that supplier's selector and route. `TC-SPLIT-POS-01` is the gate: a supplier that returns `false` gets its other split rows `BLOCKED (not supported)`.
+- The 4 rows that check suppliers with `isSplitSupported = false` (today OmanAirV17 and AegeanV21) run inside those suppliers' runs.
+- Every expected result cites SPEC §2.16 "Passenger split" (applied 2026-11-30), not yet confirmed live. Rows on behaviour SPEC lists as undecided are marked `UNKNOWN`: a FAIL on them is a question for the user, not a defect.
+- Four rows (price change before or after the split, failed split, cross-selector id) cannot be forced on demand and may end `BLOCKED (env/data)`.
