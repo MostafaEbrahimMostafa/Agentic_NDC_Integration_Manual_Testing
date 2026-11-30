@@ -1,0 +1,383 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+__CSS__
+/*SP-CSS-START*//*SP-CSS-END*/
+</style>
+
+<div class="wrap">
+<nav class="top" aria-label="Sections"><ul id="navlist"></ul></nav>
+<div id="kroot"></div>
+<!--SP-HTML-START--><!--SP-HTML-END-->
+<div id="kroot2"></div>
+</div>
+
+<script id="feature-data" type="application/json">__FEATURE__</script>
+<script>
+/* Feature kickoff renderer. Content comes from feature-data (feature.json); see
+   .claude/Skills/Feature_Kickoff_Pages/references/feature-config.md for the schema. */
+(function(){
+  var F = JSON.parse(document.getElementById('feature-data').textContent);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function restart(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function $(id){ return document.getElementById(id); }
+  var check = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+  var PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+  var ICONS = {
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    takeoff:'<path d="M2 20h20M4 15l5-1 7-6 4-1-1 3-7 5-3 4-2-1 1-3"/>',
+    landing:'<path d="M2 20h20M5 9l4 1 6 5 4 2-1 1-5-1-5-2-3-1-1-4z"/><circle cx="19" cy="6" r="2"/>',
+    seat:'<path d="M6 4v9a3 3 0 0 0 3 3h7M6 13h9l3 7M9 20h6"/>',
+    passenger:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    bag:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
+    dot:'<circle cx="12" cy="12" r="5"/>'
+  };
+  var root = $('kroot'), root2 = $('kroot2'), navItems = [];
+  function head(eyebrow, title, lede){
+    return '<div class="sec-head rv">'+(eyebrow?'<span class="eyebrow">'+esc(eyebrow)+'</span>':'')+'<h2>'+esc(title)+'</h2>'+(lede?'<p class="lede">'+lede+'</p>':'')+'</div>';
+  }
+  function ul(a){ return '<ul>'+(a||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+
+  /* ================= hero + summary ================= */
+  function ticket(t, cls){
+    return '<div class="ticket '+cls+'"><div class="main"><span class="tag">'+esc(t.tag)+'</span>'+
+      '<div class="route">'+esc(t.from)+' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PLANE+'"/></svg> '+esc(t.to)+'</div>'+
+      '<dl class="kv">'+(t.rows||[]).map(function(r){ return '<dt>'+esc(r[0])+'</dt><dd>'+(r[2]?'<span class="same">'+esc(r[1])+'</span>':esc(r[1]))+(r[3]?' '+esc(r[3]):'')+'</dd>'; }).join('')+'</dl></div>'+
+      '<div class="stub">'+(t.stub||[]).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>'+
+      (cls==='t-new'?'<span class="shine" aria-hidden="true"></span>':'')+'</div>';
+  }
+  var H = F.hero;
+  var html = '<header class="hero"'+(H?'':' style="grid-template-columns:1fr"')+'><div class="sky" aria-hidden="true">'+
+    '<span class="cloud" style="top:12%;width:90px;animation-duration:38s"></span><span class="cloud" style="top:58%;width:140px;animation-duration:52s;animation-delay:-20s"></span><span class="cloud" style="top:84%;width:70px;animation-duration:44s;animation-delay:-8s"></span></div>'+
+    '<div style="display:grid;gap:14px">'+(F.eyebrow?'<span class="eyebrow">'+esc(F.eyebrow)+'</span>':'')+
+    '<h1>'+(F.headline||[F.title]).map(function(l){ return '<span class="h1-line">'+esc(l)+'</span>'; }).join('')+'</h1>'+
+    (F.lede?'<p class="lede">'+F.lede+'</p>':'')+'</div>'+
+    (H ? '<div class="tickets" aria-label="'+esc(H.aria||'Illustration')+'">'+ticket(H.before,'t-old')+(H.stamp?'<span class="stamp" aria-hidden="true">'+esc(H.stamp)+'</span>':'')+ticket(H.after,'t-new')+(H.note?'<span class="illus">'+esc(H.note)+'</span>':'')+'</div>' : '')+
+    '</header>';
+  if(F.summary && F.summary.length){
+    html += '<div class="summary" role="list" style="--smn:'+F.summary.length+'">'+F.summary.map(function(s){
+      return '<div role="listitem"><span class="n" data-count="'+(+s.n||0)+'">'+esc(s.n)+'</span><span class="l">'+esc(s.label)+'</span></div>'; }).join('')+'</div>';
+  }
+
+  /* ================= journey ================= */
+  var J = F.journey, VARS = J && J.variants && J.variants.length ? J.variants : null;
+  if(J){
+    navItems.push(['journey', J.nav || 'Journey']);
+    var steps0 = VARS ? VARS[0].steps : J.steps, SN = steps0.length;
+    html += '<section id="journey">'+head(J.eyebrow, J.title, J.lede)+'<div class="flow rv">';
+    if(VARS){
+      html += '<div class="ctype" id="ctype" role="group" aria-label="'+esc(J.variantPrompt||'Type')+'"><span class="k">'+esc(J.variantPrompt||'')+'</span>'+
+        '<div class="ctype-btns" style="--cn:'+Math.min(VARS.length,4)+'">'+VARS.map(function(v,i){
+          return '<button type="button" class="ctb" data-ct="'+esc(v.id)+'" aria-pressed="'+(i===0)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[v.icon]||ICONS.dot)+'</svg><span>'+esc(v.label)+(v.sub?'<small>'+esc(v.sub)+'</small>':'')+'</span></button>'; }).join('')+
+        '</div><div class="cstrip" id="cstrip" aria-live="polite"></div></div>';
+    }
+    var lanes = J.lanes || ['Travel app','Our API','Airline'];
+    html += '<div class="controls"><button class="btn primary" id="play" type="button" aria-pressed="false">Play the journey</button><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next</button><span class="progress" aria-hidden="true"><i id="prog"></i></span></div>'+
+      '<div class="track"><div class="line" id="tline"></div><div class="done" id="done"></div><div class="plane" id="plane" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+PLANE+'"/></svg></div><ul class="stages" id="stages" style="--sn:'+SN+'"></ul></div>'+
+      '<div class="scene"><div><div class="phone" aria-label="Example traveller screen"><div class="screen"><span class="notch" aria-hidden="true"></span><div class="sbar"><span>09:41</span><span>Example screen</span></div><div class="sc" id="sc"></div></div></div></div>'+
+      '<div class="right"><div class="lanes" id="lanes" aria-hidden="true"><div class="nodes">'+
+        '<div class="node app"><span class="nb"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>'+esc(lanes[0])+'</b></div>'+
+        '<div class="node api"><span class="nb"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="8" cy="17" r="1"/></svg></span><b>'+esc(lanes[1])+'</b></div>'+
+        '<div class="node air"><span class="nb"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-2-3-7 2-5-5-2 1 3 6-5 1.5-2-2-1 .5 1 5z"/></svg></span><b>'+esc(lanes[2])+'</b></div>'+
+      '</div><div class="wire"><span class="pkt req" id="pkReq"></span><span class="pkt res" id="pkRes"></span></div></div>'+
+      '<div id="say" class="say" aria-live="polite"></div><div class="facts3" id="facts"></div></div></div>';
+    if(J.postman !== false){
+      var P = J.postman || {}, hdrs = P.headers || [['x-api-key','{{apiKey}}'],['Client-Id','{{clientId}}']];
+      html += '<div class="pm" aria-label="The API request and response for this step, as QA sees it in Postman">'+
+        '<div class="pm-top"><span class="t"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'+esc(P.title||'The same step in Postman: request and response')+'</span><span class="ex">example values · keys hidden</span></div>'+
+        '<div class="pm-body"><aside class="pm-side"><span class="pm-folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'+esc(P.folder||F.title)+'</span><div id="pmList" style="display:grid;gap:2px"></div></aside>'+
+        '<div class="pm-main"><div class="pm-url"><span class="box"><span class="m" id="pmMethod">POST</span><span class="pm-urltext" id="pmUrl"></span></span><button class="pm-send" id="pmSend" type="button">Send</button></div>'+
+        '<div class="pm-pane"><div class="pm-tabs"><span>Params</span><span>Headers ('+hdrs.length+')</span><span class="on">Body</span><span>Tests</span></div>'+
+        '<div class="pm-hdrs">'+hdrs.map(function(h){ return '<span>'+esc(h[0])+'</span><span class="var">'+esc(h[1])+'</span>'; }).join('')+'</div><pre class="pm-code" id="pmReq"></pre></div>'+
+        '<div class="pm-pane"><div class="pm-resbar"><b style="color:var(--ink)">Response</b><span class="pm-status" id="pmStatus"></span><span id="pmMeta"></span></div><pre class="pm-code res" id="pmRes"></pre><div class="pm-checks" id="pmChecks"></div><div class="handoff" id="pmNext"></div></div>'+
+        '</div></div></div>';
+    }
+    html += '</div></section>';
+  }
+
+  /* ================= before / after board ================= */
+  var B = F.board;
+  if(B){
+    navItems.push(['changes', B.nav || 'What changes']);
+    html += '<section id="changes">'+head(B.eyebrow, B.title, B.lede)+'<div class="boardwrap rv" id="board">'+
+      '<div class="bhead"><span class="lbl"><span id="bType">'+esc(B.label || (VARS ? (VARS[0].boardLabel || VARS[0].label.toUpperCase()+' CHANGE') : 'BOOKING'))+'</span> · <span class="ex" style="background:transparent;color:inherit;border:1px solid currentColor">example</span></span><span class="bstate" id="bstate">BEFORE</span></div>'+
+      B.rows.map(function(r,i){
+        var dyn = !r.badge, ch = r.before!==r.after;
+        return '<div class="brow"><span class="k">'+esc(r.k)+'</span><span class="tiles" id="brow-'+i+'" data-before="'+esc(r.before)+'" data-after="'+esc(r.after)+'"></span>'+
+          '<span class="badge '+(dyn ? (ch?'chg':'keep') : (r.badgeClass||'keep'))+'" id="brow-'+i+'B">'+esc(dyn ? (ch?'CHANGES':'STAYS') : r.badge)+'</span></div>'; }).join('')+
+      '<div class="bctrl"><button class="btn" id="flipBtn" type="button">'+esc(B.runLabel||'Run the change')+'</button><button class="btn" id="resetBtn" type="button">'+esc(B.resetLabel||'Show the original')+'</button></div></div></section>';
+  }
+
+  /* ================= rules ================= */
+  var R = F.rules;
+  if(R && R.cards && R.cards.length){
+    navItems.push(['rules', R.nav || 'Rules']);
+    html += '<section id="rules">'+head(R.eyebrow, R.title, R.lede)+'<div class="cards" style="--rc:'+Math.min(R.cards.length,4)+'">'+R.cards.map(function(c){
+      var a = '';
+      if(c.anim==='check') a = '<div class="anim chk" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 13-15"/></svg></div>';
+      else if(c.anim==='party') a = '<div class="anim" aria-hidden="true"><span class="ground"></span><span class="party"><i></i><i></i><i></i></span></div>';
+      else if(c.anim==='lock'){ var L = c.lock || ['REF','value •••• 1','value •••• 2'];
+        a = '<div class="anim" aria-hidden="true"><div class="lockref"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><div>'+esc(L[0])+'</div><div class="roll"><div><span>'+esc(L[1])+'</span><span>'+esc(L[2])+'</span></div></div></div></div></div>'; }
+      else if(c.anim==='pay') a = '<div class="anim pay" aria-hidden="true"><svg viewBox="0 0 52 40"><rect x="4" y="6" width="44" height="28" rx="4"/><path d="M4 14h44"/><path class="slash" d="M6 36 46 4"/></svg></div>';
+      return '<div class="rcard rv">'+a+'<h3>'+esc(c.title)+'</h3><p>'+esc(c.text)+'</p></div>'; }).join('')+'</div></section>';
+  }
+
+  /* ================= price builder ================= */
+  var PR = F.price;
+  if(PR){
+    navItems.push(['price', PR.nav || 'Price']);
+    var segc = ['f','t','p'], swc = ['var(--accent)','var(--accent-2)','var(--amber)'];
+    html += '<section id="price">'+head(PR.eyebrow, PR.title, PR.lede)+'<div class="price rv"><div class="toggles">'+(PR.toggles||[]).map(function(t){
+        return '<div class="tg"><span class="k">'+esc(t.label)+'</span><div class="seg-ctl" data-tg="'+esc(t.id)+'">'+t.options.map(function(o,i){ return '<button type="button" data-v="'+esc(o[0])+'" aria-pressed="'+(i===0)+'">'+esc(o[1])+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>'+
+      '<div class="stackbar" aria-hidden="true">'+PR.terms.map(function(t,i){ return '<span class="sb '+segc[i%3]+'" id="sb'+i+'">'+esc(t.short||t.label)+'</span>'; }).join('')+'</div>'+
+      '<div class="terms">'+PR.terms.map(function(t,i){
+        return (i?'<div class="op" aria-hidden="true">+</div>':'')+'<div class="term" id="tm'+i+'"><span class="k">'+esc(t.key)+'</span><span class="d"><i class="sw" style="background:'+swc[i%3]+'"></i>'+esc(t.label)+'</span><span class="v" id="v'+i+'">0</span></div>'; }).join('')+
+        '<div class="op" aria-hidden="true">=</div><div class="term total"><span class="k">'+esc(PR.totalKey||'total')+'</span><span class="d">'+esc(PR.totalLabel||'Total')+'</span><span class="v" id="vTot">0</span></div></div>'+
+      '<p class="pnote" id="pnote"></p>'+(PR.footnote?'<p class="pnote">'+PR.footnote+'</p>':'')+'</div></section>';
+  }
+  root.innerHTML = html;
+
+  /* ================= scope + timeline (after the results section) ================= */
+  var S = F.scope, TL = F.timeline, h2 = '';
+  if(S || TL){
+    navItems.push(['next', (S && S.nav) || 'Scope & next']);
+    var cols = [['in','var(--good)','In scope'],['later','var(--amber)','Later'],['out','var(--crit)','Out of scope']].filter(function(c){ return S && S[c[0]] && S[c[0]].length; });
+    h2 += '<section id="next">'+head(S && S.eyebrow || 'Scope and next steps', S && S.title || 'What we cover and what comes next', S && S.lede)+
+      (cols.length ? '<div class="scope" style="--scn:'+cols.length+'">'+cols.map(function(c){ return '<div class="rv"><h3><i style="background:'+c[1]+'"></i>'+esc((S.labels||{})[c[0]]||c[2])+'</h3>'+ul(S[c[0]])+'</div>'; }).join('')+'</div>' : '')+
+      (TL && TL.length ? '<div class="timeline" id="timeline" style="--tn:'+TL.length+'"><span class="tl" aria-hidden="true"><i></i></span>'+TL.map(function(t){
+        return '<div class="st'+(t.now?' now':'')+'"><span class="k">'+esc(t.k)+'</span><b>'+esc(t.b)+'</b><span class="muted small">'+esc(t.t)+'</span></div>'; }).join('')+'</div>' : '')+'</section>';
+  }
+  root2.innerHTML = h2;
+
+  /* nav (results link added when the supplier section is on the page) */
+  if($('results')){ var at = navItems.length && navItems[navItems.length-1][0]==='next' ? navItems.length-1 : navItems.length; navItems.splice(at, 0, ['results','Supplier results']); }
+  $('navlist').innerHTML = navItems.map(function(n){ return '<li><a href="#'+n[0]+'">'+esc(n[1])+'</a></li>'; }).join('');
+
+  /* ================= journey behaviour ================= */
+  if(J){
+    var stages = VARS ? VARS[0].steps : J.steps, CT = VARS ? VARS[0].id : null;
+    var RX = /(\{\{[^}]*\}\})|("(?:[^"\\]|\\.)*")(\s*:)?|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
+    function hl(src){
+      return esc(src).replace(RX, function(m, v, str, colon, cm, bool, num){
+        if(v) return '<span class="var">'+v+'</span>';
+        if(str){ var inner = str.replace(/\{\{[^}]*\}\}/g, function(x){ return '<span class="var">'+x+'</span>'; });
+          return colon ? '<span class="k">'+inner+'</span>'+colon : '<span class="s">'+inner+'</span>'; }
+        if(cm) return '<span class="c">'+cm+'</span>';
+        if(bool) return '<span class="b">'+bool+'</span>';
+        if(num) return '<span class="n">'+num+'</span>';
+        return m;
+      });
+    }
+    function hlUrl(u){ return esc(u).replace(/\{\{[^}]*\}\}/g, function(x){ return '<span class="var">'+x+'</span>'; }); }
+    var hasPM = !!$('pmList');
+    var tick3 = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>', arrow = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    var pmToken = 0;
+    if(hasPM){
+      stages.forEach(function(s,i){
+        var b = document.createElement('button'); b.type='button'; b.id='pmi-'+i;
+        b.innerHTML = '<span class="m">'+esc((s.pm&&s.pm.method)||'POST')+'</span>'+esc(s.ep); b.addEventListener('click', function(){ stop(); go(i); });
+        $('pmList').appendChild(b);
+      });
+    }
+    function showRes(d){
+      $('pmStatus').textContent = d.status || '200 OK'; $('pmMeta').textContent = 'Body · JSON';
+      var lines = hl(d.response||'').split('\n');
+      $('pmRes').innerHTML = lines.map(function(l){ return '<span class="ln new">'+(l||' ')+'</span>'; }).join('');
+      if(!reduce) $('pmRes').querySelectorAll('.ln').forEach(function(el,k){ el.style.animationDelay = (k*70)+'ms'; });
+      var base = reduce ? 0 : lines.length*70 + 150;
+      $('pmChecks').innerHTML = (d.checks&&d.checks.length ? '<span class="h">Checks QA runs on this response</span>' : '') + (d.checks||[]).map(function(c,k){
+        return '<span class="ck" style="animation-delay:'+(base + k*220)+'ms">'+tick3+esc(c)+'</span>'; }).join('');
+      $('pmNext').innerHTML = d.next ? arrow + '<span>'+esc(d.next)+'</span>' : '';
+      $('pmNext').style.visibility = d.next ? 'visible' : 'hidden';
+    }
+    function runPM(i){
+      if(!hasPM) return;
+      var d = stages[i].pm || {url:'', body:'', response:''}, my = ++pmToken;
+      for(var j=0;j<stages.length;j++){ var it = $('pmi-'+j); if(it) it.classList.toggle('on', j===i); }
+      $('pmMethod').textContent = d.method || 'POST';
+      $('pmStatus').textContent=''; $('pmMeta').textContent=''; $('pmChecks').innerHTML=''; $('pmNext').style.visibility='hidden'; $('pmSend').classList.remove('press');
+      if(reduce){ $('pmUrl').innerHTML = hlUrl(d.url); $('pmReq').innerHTML = hl(d.body||''); showRes(d); return; }
+      $('pmRes').innerHTML = '<span class="c">Press Send to get a response</span>';
+      var u = 0, r = 0, url = d.url||'', body = d.body||'';
+      (function typeUrl(){
+        if(my!==pmToken) return;
+        u = Math.min(url.length, u+3);
+        $('pmUrl').innerHTML = hlUrl(url.slice(0,u)) + '<span class="caret"></span>';
+        if(u < url.length) return setTimeout(typeUrl, 16);
+        $('pmUrl').innerHTML = hlUrl(url);
+        (function typeBody(){
+          if(my!==pmToken) return;
+          r = Math.min(body.length, r+5);
+          $('pmReq').innerHTML = hl(body.slice(0,r)) + '<span class="caret"></span>';
+          if(r < body.length) return setTimeout(typeBody, 16);
+          $('pmReq').innerHTML = hl(body);
+          setTimeout(function(){
+            if(my!==pmToken) return;
+            $('pmSend').classList.add('press'); setTimeout(function(){ $('pmSend').classList.remove('press'); }, 380);
+            $('pmRes').innerHTML = '<span class="loading"><span class="spin"></span>Sending request…</span>';
+            setTimeout(function(){ if(my===pmToken) showRes(d); }, 950);
+          }, 300);
+        })();
+      })();
+    }
+    if(hasPM) $('pmSend').addEventListener('click', function(){ stop(); runPM(cur); });
+
+    var ulSt = $('stages'), sc = $('sc'), facts = $('facts'), say = $('say');
+    var plane = $('plane'), done = $('done'), lanesEl = $('lanes'), pkReq = $('pkReq'), pkRes = $('pkRes'), prog = $('prog');
+    var cur = 0, timer = null, STEP = J.stepMs || 8000, N = stages.length;
+    $('tline').style.left = (50/N)+'%'; $('tline').style.right = (50/N)+'%'; done.style.left = (50/N)+'%';
+    stages.forEach(function(s,i){
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type='button'; b.className='stage'; b.id='stage-'+i;
+      b.innerHTML = '<span class="dot">'+(i+1)+'</span><span class="nm">'+esc(s.nm)+'</span><span class="ep">'+esc(s.ep)+'</span>';
+      b.addEventListener('click', function(){ stop(); go(i); });
+      li.appendChild(b); ulSt.appendChild(li);
+    });
+    function go(i){
+      cur = i; var s = stages[i];
+      plane.style.left = ((i+0.5)/N*100)+'%'; done.style.width = (i/N*100)+'%';
+      plane.classList.add('moving'); setTimeout(function(){ plane.classList.remove('moving'); }, 1000);
+      stages.forEach(function(_,j){ var el=$('stage-'+j); el.classList.toggle('active',j===i); el.classList.toggle('passed',j<i); el.setAttribute('aria-current', j===i?'step':'false'); });
+      sc.innerHTML = s.screen || '';
+      say.textContent = s.say || '';
+      facts.innerHTML = '<div><h3>'+esc((J.apiLabel||'Our API')+' · '+s.ep)+'</h3>'+ul(s.sys)+'</div><div><h3>What QA checks</h3>'+ul(s.qa)+'</div>';
+      pkReq.textContent = s.req || s.ep; pkRes.textContent = s.res || 'response';
+      if(!reduce){ restart(lanesEl,'go'); restart(facts,'swap'); }
+      runPM(i);
+    }
+    var playBtn = $('play');
+    function tick(){ prog.style.setProperty('--dur', STEP+'ms'); restart(prog,'run'); }
+    function stop(){ if(timer){clearInterval(timer); timer=null;} prog.classList.remove('run'); playBtn.textContent='Play the journey'; playBtn.setAttribute('aria-pressed','false'); }
+    function play(){
+      if(cur===stages.length-1) go(0);
+      playBtn.textContent='Pause'; playBtn.setAttribute('aria-pressed','true'); tick();
+      timer = setInterval(function(){ if(cur>=stages.length-1){ stop(); return; } go(cur+1); tick(); }, STEP);
+    }
+    playBtn.addEventListener('click', function(){ timer ? stop() : play(); });
+    $('prev').addEventListener('click', function(){ stop(); go(Math.max(0,cur-1)); });
+    $('next').addEventListener('click', function(){ stop(); go(Math.min(stages.length-1,cur+1)); });
+
+    if(VARS){
+      var ctBox = $('ctype'), cstrip = $('cstrip');
+      var drawStrip = function(v){
+        var s = v.strip; if(!s){ cstrip.hidden = true; return; } cstrip.hidden = false;
+        var hot = s.hot || [];
+        function toks(a){ return a.map(function(x,k){ return x==='→' ? '<span class="tk ar">→</span>' : '<span class="tk'+(hot.indexOf(k)>=0?' hot':'')+'">'+esc(x)+'</span>'; }).join(''); }
+        cstrip.innerHTML = '<span class="lbl">'+esc(s.label||v.label)+'</span><span class="seg old">'+toks(s.before)+'</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="seg new">'+toks(s.after)+'</span>';
+        if(!reduce) restart(cstrip,'go');
+      };
+      var setType = function(id, autoplay){
+        var v = VARS.filter(function(x){ return x.id===id; })[0]; if(!v) return;
+        CT = id; stages = v.steps;
+        ctBox.querySelectorAll('[data-ct]').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.ct===id ? 'true' : 'false'); });
+        drawStrip(v); if(boardFor) boardFor(v);
+        stop(); go(0); if(autoplay) play();
+      };
+      ctBox.addEventListener('click', function(e){ var b = e.target.closest('[data-ct]'); if(b) setType(b.dataset.ct, true); });
+      drawStrip(VARS[0]);
+    }
+    go(0);
+  }
+
+  /* ================= board behaviour ================= */
+  var boardFor = null, setBoard = null, boardState = 'before';
+  if(B){
+    var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    var paint = function(el, txt){ el.innerHTML = String(txt).split('').map(function(c){ return c===' ' ? '<i class="sp"> </i>' : '<i>'+esc(c)+'</i>'; }).join(''); };
+    var flap = function(el, target, delay){
+      target = String(target);
+      if(reduce){ paint(el,target); return; }
+      var frame = 0; clearInterval(el._t);
+      setTimeout(function(){
+        el._t = setInterval(function(){
+          frame++; var out='';
+          for(var i=0;i<target.length;i++){ var c = target[i]; out += (c===' ' || frame >= 4 + i*2) ? c : CH[(Math.random()*CH.length)|0]; }
+          paint(el,out);
+          if(frame >= 4 + target.length*2){ clearInterval(el._t); paint(el,target); }
+        }, 55);
+      }, delay||0);
+    };
+    var tiles = document.querySelectorAll('#board .tiles'), bstate = $('bstate');
+    tiles.forEach(function(t){ paint(t, t.dataset.before); });
+    setBoard = function(to){
+      boardState = to;
+      bstate.textContent = to==='after' ? (B.afterLabel||'AFTER') : (B.beforeLabel||'BEFORE');
+      tiles.forEach(function(t,k){ flap(t, t.dataset[to], k*140); });
+      document.querySelectorAll('#board .badge').forEach(function(b){ if(!reduce) restart(b,'pulse'); });
+    };
+    bstate.textContent = B.beforeLabel || 'BEFORE';
+    boardFor = function(v){
+      var ov = v.board || {};
+      B.rows.forEach(function(r,i){
+        var pair = ov[r.k]; if(!pair) return;
+        var el = $('brow-'+i), bd = $('brow-'+i+'B'); el.dataset.before = pair[0]; el.dataset.after = pair[1];
+        if(!r.badge){ var ch = pair[0]!==pair[1]; bd.textContent = ch?'CHANGES':'STAYS'; bd.className = 'badge '+(ch?'chg':'keep'); }
+      });
+      $('bType').textContent = v.boardLabel || v.label.toUpperCase()+' CHANGE';
+      if(boardState==='after') setBoard('after'); else tiles.forEach(function(x){ paint(x, x.dataset.before); });
+    };
+    if(VARS) boardFor(VARS[0]);
+    $('flipBtn').addEventListener('click', function(){ setBoard('after'); });
+    $('resetBtn').addEventListener('click', function(){ setBoard('before'); });
+  }
+
+  /* ================= price behaviour ================= */
+  if(PR){
+    var sel = {}; (PR.toggles||[]).forEach(function(t){ sel[t.id] = t.options[0][0]; });
+    var shown = {};
+    var fmt = function(n){ return Math.round(n).toLocaleString('en-US'); };
+    var countTo = function(id, to){
+      var el = $(id), from = shown[id] || 0; shown[id] = to;
+      if(reduce || from===to){ el.textContent = fmt(to); return; }
+      var t0 = null;
+      requestAnimationFrame(function step(ts){ if(!t0) t0 = ts; var k = Math.min(1,(ts-t0)/700), e = 1-Math.pow(1-k,3); el.textContent = fmt(from + (to-from)*e); if(k<1) requestAnimationFrame(step); });
+    };
+    var price = function(){
+      var key = (PR.toggles||[]).map(function(t){ return sel[t.id]; }).join('|');
+      var c = PR.cases[key] || {values: PR.terms.map(function(){ return 0; }), note:''};
+      var tot = 0;
+      c.values.forEach(function(v,i){
+        tot += v; countTo('v'+i, v);
+        var sb = $('sb'+i); sb.style.flexGrow = Math.max(v, 0.0001); sb.style.opacity = v ? 1 : 0;
+        $('tm'+i).classList.toggle('zero', !v);
+      });
+      countTo('vTot', tot);
+      $('pnote').textContent = c.note || '';
+    };
+    document.querySelectorAll('#price [data-tg]').forEach(function(box){
+      box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+        box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x===b ? 'true':'false'); });
+        sel[box.dataset.tg] = b.dataset.v; price(); });
+    });
+    price();
+  }
+
+  /* ================= count-ups, reveals, nav highlight ================= */
+  function countUp(el){
+    var to = +el.dataset.count; if(reduce || !to) return;
+    var t0=null; requestAnimationFrame(function st(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/900); el.textContent = Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(st); else el.textContent = to; });
+  }
+  if('IntersectionObserver' in window){
+    var once = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var el = e.target; once.unobserve(el);
+        if(el.id==='board' && setBoard){ setTimeout(function(){ if(boardState==='before') setBoard('after'); }, 700); }
+        else if(el.classList.contains('summary')){ el.querySelectorAll('[data-count]').forEach(countUp); }
+        el.classList.add('in');
+      });
+    }, {rootMargin:'0px 0px -12% 0px', threshold:0});
+    document.querySelectorAll('.rv, #timeline, .summary').forEach(function(el){ once.observe(el); });
+    var links = {}; document.querySelectorAll('#navlist a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ Object.keys(links).forEach(function(k){ links[k].classList.toggle('on', k===e.target.id); }); } });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ spy.observe(s); });
+  }
+})();
+</script>
+<!--SP-JS-START--><!--SP-JS-END-->

@@ -1,0 +1,9 @@
+{
+ "_comment": "QA classification (the bug sheets have no Severity column). Proposed 2026-11-30; rule in results.config.json severityRule. Confirm with the user before publishing.",
+ "68543": "Critical", "68700": "Critical", "68830": "Critical", "68865": "Critical", "69241": "Critical",
+ "68540": "Major", "68545": "Major", "68627": "Major", "68628": "Major", "68757": "Major", "69242": "Major",
+ "68363": "Minor", "68542": "Minor", "68613": "Minor", "68621": "Minor", "68863": "Minor", "69240": "Minor",
+ "69212": "Critical", "69213": "Critical", "69252": "Critical", "69255": "Critical", "69178": "Critical", "69134": "Critical", "69136": "Critical", "68794": "Critical", "69060": "Critical",
+ "69257": "Major", "68773": "Major", "68775": "Major", "68777": "Major", "68781": "Major", "68818": "Major", "69165": "Major", "69173": "Major", "69183": "Major",
+ "68772": "Minor", "68774": "Minor", "68784": "Minor", "69129": "Minor", "69131": "Minor", "69132": "Minor"
+}
