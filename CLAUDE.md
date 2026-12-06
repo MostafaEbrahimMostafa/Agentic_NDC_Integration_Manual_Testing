@@ -29,6 +29,7 @@ New member? Read `NDC_Integration/KB/00_Start_Here.md`.
 | **Output contracts**: CSV / JSONL / bug report / report MD shape, pyramid summary, size budget, XLSX & DOCX renders | `.claude/Skills/_shared/Output_Contracts.md`; check any output with `node .claude/Skills/_shared/scripts/validate-output.js <file>`; test `.claude/Skills/_shared/tests/output-contracts.test.js` |
 | **AI guardrails**: evidence refs, source labels, double repro, second opinion, defect gate | `.claude/Skills/_shared/AI_Guardrails.md`; checker `node .claude/Skills/_shared/scripts/verify-evidence.js <log>.jsonl`; test `.claude/Skills/_shared/tests/replay-aap-r1.test.js` |
 | Kickoff / review / results pages for a feature (animated, for the PO; per-supplier test cases by category + bugs, critical pop-ups) | `.claude/Skills/Feature_Kickoff_Pages/SKILL.md`; workspaces in `NDC_Integration/Artifacts/Kickoff/<Feature>/` (example: `Re-Issue/`) |
+| **Upload test-case CSVs to Azure DevOps** under a user story (Test Case work items + Tested By link; dry run → one case → approval → batch) | `.claude/Skills/Upload_Test_Cases_To_ADO/SKILL.md` — `Harness/Ado/ado-upload.js`; PAT is `ADO_PAT` in `.env`; id map in `Artifacts/Ado/ado_testcase_map.json` |
 | Re-test bugs / RC regression ("is bug X fixed?", a bug sheet, ADO ids) | `.claude/Skills/Retest_Issues/SKILL.md` — repro recipes in `NDC_Integration/Harness/recipes/`, one runner `Harness/Retest/runner.js`; reports in `Artifacts/Retest/` |
 
 ## Hard rules (always apply)
