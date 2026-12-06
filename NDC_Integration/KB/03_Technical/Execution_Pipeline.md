@@ -48,7 +48,8 @@ flowchart TD
 
 ### Step 0. Check the request (`Optimize_Prompt`)
 
-These slots are required. If any is missing, the user is asked; nothing is guessed (CLAUDE.md rule 5).
+These slots are required. If any is missing, `Optimize_Prompt` **always** runs (never plain-text
+questions instead); nothing is guessed (CLAUDE.md rule 5). A request that fills every slot skips it.
 
 | Slot | Example |
 |---|---|

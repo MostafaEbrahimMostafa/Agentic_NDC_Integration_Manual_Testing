@@ -29,7 +29,7 @@ This skill implements [`NDC_Integration/KB/03_Technical/Execution_Pipeline.md`](
 
 | # | Step | Where in this file |
 |---|---|---|
-| P0 | Check the request: supplier, host, selector, version, scope, **run mode** | [Before execution](#before-execution) |
+| P0 | Check the request: supplier, host, selector, version, scope, **run mode**. Any missing → **always run `Optimize_Prompt`**, wait for answers, re-check | [Before execution](#before-execution) |
 | P1 | Confirm this is the right skill (else route to `Retest_Issues` / `Validate_TestData_Search`) | [Before execution](#before-execution) |
 | P2 | Read the sources (SPEC, KB supplier file, Environments.md, `.env`; MCP mode: the Postman collection + environment) | [Before execution](#before-execution) |
 | P3 | Safety checks (MCP mode adds M1-M3) | [Hard safety rules](#hard-safety-rules--read-before-sending-anything), [Postman MCP mode](#postman-mcp-mode) |
@@ -114,8 +114,12 @@ Run mode:
 In harness mode the Postman MCP server may still be used read-only (`getCollection`) as the request
 source, instead of the local `Postman_Collection/` copy, when the user says the cloud collection is newer.
 
-If any slot is missing, apply `optimize-prompt` (or ask directly). Never fill it from
-`STAG_ENV.postman_environment.json` or a previous run. Reuse the answers for the rest of the session.
+If any slot is missing, **always run [`Optimize_Prompt`](../Optimize_Prompt/SKILL.md)** first: it
+rewrites the request, lists every missing slot as a question, shows the before/after and waits. Do
+not skip it by asking the questions in plain text, and send nothing to the API until the user has
+answered and P0 passes on the re-check. A request that already fills every slot skips it and goes
+straight to P1. Never fill a slot from `STAG_ENV.postman_environment.json` or a previous run. Reuse
+the answers for the rest of the session.
 
 **P1. Confirm the skill.** A request to re-test known bugs, ADO ids, or a bug sheet goes to
 `retest-issues`. A request to check whether fixtures still find flights would go to
