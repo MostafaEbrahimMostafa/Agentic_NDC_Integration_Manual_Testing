@@ -10,7 +10,7 @@
     <SUPPLIER>            e.g. SUP_A
     <API_NAME>            the specific endpoint, e.g. FareConfirm, Book
     <FIELD_NAME>          the exact response field at fault, e.g. holdExpirationDate
-    <FLOW_STEPS>          ordered call sequence needed to reproduce
+    <FLOW_STEPS>          every call of the one test case, first call (Search) to end of flow; failing call marked
     <EXPECTED_VALUE>      an example valid value, not just "not null"
     <BASE_URL>            run_start.baseUrl
     <ENVIRONMENT>         run_start.environment

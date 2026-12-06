@@ -315,7 +315,7 @@ async function cmdBugs() {
       return `- \`${nn}_${safe}_request.json\` / \`${nn}_${safe}_response.json\` — ${label}, \`${q.url.replace(cfg.host, '')}\`, HTTP ${s.status}`;
     });
     const corr = (s1.hops.find(h => h.alias === cand.step) || {}).correlationId || 'Not returned by this response';
-    const su = s1.searchUsed || {}; const chainTxt = s1.hops.map(h => h.alias).filter((v, i, a) => a.indexOf(v) === i);
+    const su = s1.searchUsed || {}; const chainTxt = s1.hops.map(h => h.alias); // same calls, same order as requests-responses/
     const fieldLeaf = d.field_name.split('.').pop();
     const md = `# ${title}
 

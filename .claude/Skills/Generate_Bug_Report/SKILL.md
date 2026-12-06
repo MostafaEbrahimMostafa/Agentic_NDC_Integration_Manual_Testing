@@ -84,9 +84,11 @@ Before writing any report, run
    - `API_NAME` — the specific endpoint (e.g. `FareConfirm`, `Book`), not the whole flow, even when
      the defect surfaced during a multi-hop flow-level test case.
    - `FIELD_NAME` — the exact response field at fault (`finding.field_name`).
-   - `FLOW_STEPS` — the ordered call sequence needed to reproduce: the single endpoint if this was a
-     single-endpoint test case, or the numbered hop sequence (1. Search, 2. FareConfirm, ...) up to
-     and including the failing call if this was a flow-level test case.
+   - `FLOW_STEPS` — the ordered call sequence of the ONE test case the `requests-responses/` files
+     come from (rule 1 of "Request / response files"): every call from its first endpoint call
+     (1. Search, 2. FareConfirm, ...) to the last call of the flow, not only up to the failing call.
+     Mark the failing call (e.g. `← defect here`). A single-endpoint test case has one step. The steps
+     and the request/response files must list the same calls in the same order.
    - `EXPECTED_VALUE` — `finding.expected_value` (an example valid value, not just "not null").
    - `BASE_URL` / `ENVIRONMENT` / `CREDENTIAL_SELECTOR` — from `run_start` (or the test case's own
      override).
