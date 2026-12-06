@@ -2,7 +2,7 @@
 name: generate-test-cases
 description: >-
   Generates structured manual test cases (positive, negative, boundary, validation, business-rule,
-  security, integration, regression) for the NDC Integration API, output as CSV rows matching the
+  security, integration, regression, creative) for the NDC Integration API, output as CSV rows matching the
   project's actual TestCases_V1.csv/V2.csv schema and titled per the house Azure DevOps naming
   convention in references/Sample_Test_Cases.md. The single source of truth is NDC_Integration/SPEC.md
   — its endpoint contracts (§2), integration dependencies (§3), supplier capabilities (§4), 89-flow
@@ -53,7 +53,7 @@ One generation request = one clearly bounded scope: a single endpoint (§2.1–�
 number or range (§5.4), a single supplier or the capability-conflicted set (§4.4), a single test
 category (§7.1–§7.14), or an explicit "full matrix" request. If the user's ask is open-ended ("give
 me some test cases for the API"), ask which scope before generating — don't default silently to
-"everything," since the full matrix is large (89 flows × up to 8 categories each).
+"everything," since the full matrix is large (89 flows × up to 9 categories each).
 
 If the request instead points at a User Story md file (e.g. something under
 `NDC_Integration/Resources/*_UserStory.md`) rather than naming a scope directly, run the
@@ -68,8 +68,8 @@ unresolved ambiguity as a guessed expected value.
    SPEC.md §5.4 row(s), resolved to their (Version, Fare Selection, Enrichment, Family) tuple;
    supplier(s) → SPEC.md §4.6 capability row.
 
-2. **For endpoint-level generation**, apply the 8-category recipe in SPEC.md §8.1 against that
-   endpoint's §2.*n* entry, in order:
+2. **For endpoint-level generation**, apply the 8-category recipe in SPEC.md §8.1, plus the
+   Creative category, against that endpoint's §2.*n* entry, in order:
    - Positive — one per required field (valid case) + one per optional field (present/absent).
    - Negative — one per §2.*n* "Negative Cases," plus a generic per-required-field
      omit/wrong-type/empty sweep.
@@ -83,6 +83,15 @@ unresolved ambiguity as a guessed expected value.
    - Integration — one per "IDs Required By Next Endpoint" row, as a two-endpoint hand-off (§3.2).
    - Regression — a schema-diff case against the `[Observed example]` response in §2.*n*, where one
      exists.
+   - Creative — edge cases the eight categories above do not cover: unusual but valid combinations
+     (mixed passenger types, multi-leg or open-jaw shapes), unusual call order (repeat calls,
+     out-of-order calls, reusing an ID after it expired or was already used), date/time edges (same
+     day, near midnight, far-future dates), Unicode or special characters in names. Category value
+     `Creative`, ID code `CRE` (e.g. `TC-BOOK-CRE-01`). The expected result must still come from
+     SPEC.md; where SPEC is silent, label it `INFERRED` in Notes, and never file a defect against an
+     `INFERRED` expectation without asking the user (CLAUDE.md rule 1). Write Creative cases to their
+     own file under a `Creative_TestCases/` folder of the feature's test-case folder (e.g.
+     `NDC_Integration/TestCases/Reissue/Creative_TestCases/`).
 
 3. **For flow-level generation**, apply the recipe in SPEC.md §8.2:
    - Resolve the flow # to its tuple and endpoint chain (§5.1 legend + §5.4 row).
@@ -120,7 +129,8 @@ unresolved ambiguity as a guessed expected value.
 7. **Layer in these senior-QC coverage angles on top of SPEC.md §8's eight categories** wherever they
    apply to the target scope — they're patterns the historical suite (`Sample_Test_Cases.md`) tests
    for repeatedly that §8.1/§8.2's recipe doesn't spell out by name. File each under whichever of the
-   eight categories fits, per the mapping below — don't invent a ninth category:
+   eight categories fits, per the mapping below. Creative (step 2) is the only extra category; don't
+   add others:
    - **Request/response echo consistency** (→ Validation): does the response echo request values
      (`supplier`, `credentialsSelector`, origin/destination, passenger data) back unchanged, not just
      schema-valid? (Worked example 3 in the template.)

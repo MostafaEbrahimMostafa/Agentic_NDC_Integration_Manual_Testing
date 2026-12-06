@@ -170,13 +170,12 @@ NDC_Integration/Artifacts/BugReports/<slug>/
 
 ### Request / response files (mandatory for every bug)
 
-1. **Which calls.** The ordered calls needed to reproduce the defect, from the first call after
-   Search up to and including the failing call, plus any comparison call that proves the point (the
-   same request with a valid key, the same flow on the other API version, the retry that succeeded,
-   the read-back after a Cancel). For a defect that spans many offers (e.g. unbookable offers), include
-   one chain per affected offer. Skip Search: its response is huge and not the evidence; name the
-   search criteria in the `.md` steps instead. For a recurring defect use the calls from the current
-   round, not copies of the earlier round's files.
+1. **Which calls: one test case, the whole flow.** Pick ONE test case: the TC-ID where the defect
+   was reproduced. If several test cases show the defect, use the first one and only list the other
+   TC-IDs in the `.md`. Save every call that test case made, in order, from its first endpoint call
+   (Search included) to the last call of the flow, not only up to the failing call. Do not add calls
+   from other test cases, other offers or other runs. For a recurring defect use the calls from the
+   current round, not copies of the earlier round's files.
 2. **File naming.** `NN_<label>_request.json` and `NN_<label>_response.json`, `NN` the call order inside
    this bug (zero-padded), `<label>` a short readable tag such as `V2_ALY-RUH_2_book_Book` or
    `V1_Retrieve_no_x-api-key`; characters outside `A-Za-z0-9_.-` become `_`.

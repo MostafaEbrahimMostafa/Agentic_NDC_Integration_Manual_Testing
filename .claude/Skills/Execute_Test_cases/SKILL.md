@@ -35,11 +35,11 @@ This skill implements [`NDC_Integration/KB/03_Technical/Execution_Pipeline.md`](
 | P3 | Safety checks (MCP mode adds M1-M3) | [Hard safety rules](#hard-safety-rules--read-before-sending-anything), [Postman MCP mode](#postman-mcp-mode) |
 | P4 | Pick the run slug; open the run log with `generate-qa-report` → `Logs/<slug>.jsonl` + live `<slug>.md` | Process step 0 |
 | P5 | Run the test cases. Harness mode: one TC-ID at a time. MCP mode: one `runCollection` call, then one `test_case` line per folder (M4-M6). `generate-qa-report` appends each verdict and re-renders `<slug>.md` | Process steps 1-7, [Postman MCP mode](#postman-mcp-mode) |
-| P6 | End test execution: `"Test Execution"` phase end, final `.md` re-render, defect gate (`verify-evidence.js`) | [After execution](#after-execution) |
+| P6 | End test execution: `"Test Execution"` phase end, final `.md` re-render. **Then, without being asked, take every SPEC-backed FAIL through the defect step** (2nd reproduction, fresh-sub-agent second opinion, `finding` line) and run the defect gate (`verify-evidence.js`) | [After execution](#after-execution), [V2 CSV runs: CsvRun](#v2-csv-runs-csvrun) |
 | P7 | **Bug reports** (skill [`Generate_Bug_Report`](../Generate_Bug_Report/SKILL.md)) for **FILE** defects → `BugReports/<slug>/BUG-NN_<API>_<FIELD>/` (report `.md` + `requests-responses/`) + `README.md` index + registry row (`NDC-BUG-nnnn`) | [After execution](#after-execution) |
 | P8 | **QA Report (HTML)**: append `run_end`, then `generate-qa-report` renders `Logs/<slug>.html` + `<slug>_TimeBreakdown.html`; `validate-output.js` on each | [After execution](#after-execution) |
 | P9 | Summary to the user, with the path of the HTML report | [After execution](#after-execution) |
-| P10 | SPEC and KB follow-up (`update-spec-from-findings`) | [After execution](#after-execution) |
+| P10 | **Always, after P7 and P8 have finished:** run [`Update_Spec_From_Findings`](../Update_Spec_From_Findings/SKILL.md) (SPEC proposals, then KB update proposal); no SPEC/KB edit without approval | [After execution](#after-execution) |
 
 ### Run slug — one name for every output
 
@@ -60,6 +60,35 @@ e.g. 20261122-101500_SabreNdc-EGY-Void-ne-3
   it when quoting per-run ids (`<slug>:BUG-NN`).
 - Never re-timestamp or rename mid-run, including after an interruption.
 - MCP mode: `<Scope>` is the CSV scope as above plus `-PM` (e.g. `20261122-153000_SabreNdc-EGY-V2-PM-ne-3`).
+
+### V2 CSV runs: CsvRun
+
+For a **V2 test-case CSV in harness mode, use the CsvRun pipeline** instead of writing per-run scripts:
+[`NDC_Integration/Harness/CsvRun/README.md`](../../../NDC_Integration/Harness/CsvRun/README.md).
+It implements P4-P8 with the rules of this file built in (slug, sequential calls, booking/void flags,
+one `test_case` per TC-ID, SPEC-quoted checks, evidence refs, cleanup lines, verbatim SPEC proposals).
+
+```
+node NDC_Integration/Harness/CsvRun/run.js plan    --csv <csv> --rows <sel> --supplier S [--allow-booking --allow-void]   # show the plan first
+node NDC_Integration/Harness/CsvRun/run.js run     --csv <csv> --rows <sel> --supplier S --selector C --host <url> --env <name> [--allow-booking] [--allow-void]
+node NDC_Integration/Harness/CsvRun/run.js repro   --slug <slug>    # P6: 2nd reproduction + second-opinion prompts
+#   -> one FRESH general-purpose sub-agent per out/<slug>/second-opinion/*.prompt.txt (send the file text unchanged),
+#      save its JSON reply as <same name>.answer.json; launch them in parallel
+node NDC_Integration/Harness/CsvRun/run.js defects --slug <slug>    # P6: finding lines + gate table
+node NDC_Integration/Harness/CsvRun/run.js bugs    --slug <slug>    # P7: FILE gates only -> bug folders + registry
+node NDC_Integration/Harness/CsvRun/run.js close   --slug <slug>    # P8: run_end, MD/HTML/Time Breakdown, validators
+```
+
+- Pass `--allow-booking` / `--allow-void` only when the user authorised Book/Hold and Void/CancelAfterHold
+  for this host in this conversation (rule 1 below). Without them those rows are BLOCKED, not skipped silently.
+- Report live: relay each `TC: VERDICT` line the runner prints as it arrives.
+- The **defect step is not optional**: a run that ends with SPEC-backed FAILs is not done until
+  `repro` → second opinions → `defects` have run and every gate is shown to the user. Only FILE goes to `bugs`;
+  QUESTION / NEEDS-HUMAN / HOLD / UNVERIFIED go to the user. Repro books again: say so when it leaves a hold open.
+- SPEC proposals from a run go through `run.js propose` (it rejects an `--old` that is not verbatim in SPEC.md).
+- Rows CsvRun cannot run (endpoint rows, other suppliers, POST EXPIRY, fault classes without an injector) are
+  logged BLOCKED with the reason; run them by hand only if the user asks, logging into the same slug.
+- V1 CSVs still use the PowerShell harness (`Harness/V1/`).
 
 ## Before execution
 
@@ -288,12 +317,16 @@ Then run the defect gate:
 `node .claude/Skills/_shared/scripts/verify-evidence.js NDC_Integration/Artifacts/Logs/<slug>.jsonl`.
 QUESTION and NEEDS-HUMAN items go to the user; only **FILE** defects go on to P7.
 
-**P7. Bug reports.** `generate-bug-report` (same `<slug>`, own `"Bug Reporting"` phase) writes one
+**P7. Bug reports: follow [`Generate_Bug_Report`](../Generate_Bug_Report/SKILL.md) step by step**
+(its guardrail gate, fixed template, one folder per bug with the full request/response files of one
+test case, README index and registry row). Bug reports are written no other way.
+`generate-bug-report` (same `<slug>`, own `"Bug Reporting"` phase) writes one
 folder per FILE defect under `NDC_Integration/Artifacts/BugReports/<slug>/` and adds the
 `Bug_Registry.csv` row through `NDC_Integration/Harness/Retest/registry.js` (`NDC-BUG-nnnn`). Never
 edit the registry by hand. No FILE defects: skip to P8.
 
-**P8. QA Report (HTML).** Only now append `run_end` (`complete`, or `interrupted` with
+**P8. QA Report (HTML): follow [`Generate_QA_Report`](../Generate_QA_Report/SKILL.md) step by step.**
+Only now append `run_end` (`complete`, or `interrupted` with
 `interrupted_after_tc` / `of_total`), so the report includes the defects from P7. Then
 `generate-qa-report` (its `"Report Generation"` phase) renders, from the JSONL:
 
@@ -316,9 +349,13 @@ script:
 4. **Cleanup**: every live hold / PNR left behind
 5. Links: `Logs/<slug>.html`, `<slug>_TimeBreakdown.html`, `BugReports/<slug>/`
 
-**P10. SPEC and KB follow-up.** If the run logged any pending `spec_update_proposed` lines, apply
-`update-spec-from-findings`: it shows each old → new diff, applies or declines it on the user's
-answer, then proposes KB updates. No SPEC or KB edit happens without approval.
+**P10. SPEC and KB follow-up: run [`Update_Spec_From_Findings`](../Update_Spec_From_Findings/SKILL.md)
+as the last step of every run, without being asked.** Start it only after P7 (`Generate_Bug_Report`)
+and P8 (`Generate_QA_Report`) have finished, so it reads the final `.jsonl` and bug-report folder. Run
+it even when the run logged no pending `spec_update_proposed` lines (it then goes straight to its KB
+update proposal, step 9), and for an interrupted run too. It shows each old → new diff, applies or
+declines it on the user's answer, then proposes KB updates. No SPEC or KB edit happens without
+approval. The run is finished only when this step has ended with its SPEC and KB tallies.
 
 ## Output
 

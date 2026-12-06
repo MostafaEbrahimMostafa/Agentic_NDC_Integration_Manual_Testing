@@ -39,7 +39,7 @@ Preconditions, Steps / Endpoint Chain, Expected Result, SpecReference, Notes, St
     `SEATMAP`, `FARECHECK`, `BOOK`, `HOLD`, `RETRIEVE`, `FCAH`, `BOOKAFTERHOLD`, `CANCELHOLD`, `VOID`)
     or a capability-confirmation scope (`CAPCHECK-<Supplier>`).
   - `CATEGORY` = `POS` (positive), `NEG` (negative), `BND` (boundary), `VAL` (validation), `BIZ`
-    (business rule), `SEC` (security), `INT` (integration), `REG` (regression).
+    (business rule), `SEC` (security), `INT` (integration), `REG` (regression), `CRE` (creative).
   - `seq` = zero-padded 2-digit sequence within that scope+category.
   - Examples: `TC-SEARCH-NEG-01`, `TC-BOOK-SEC-02`, `TC-CAPCHECK-GLC-01`.
 - **Flow-level** (`RowType: Flow`): `FLOW-<Version>-<NN>` where `NN` is the flow's own zero-padded
@@ -85,7 +85,7 @@ Examples pulled from real entries: `[Search] [Request] Check for Missing "creden
 |---|---|
 | ID | Per the ID scheme above. |
 | Title | Per the naming convention above — states the condition under test, tagged by scope and side. |
-| Category | One of the eight from SPEC.md §8.1/§8.2. |
+| Category | One of the eight from SPEC.md §8.1/§8.2, or `Creative` (see SKILL.md step 2). |
 | SpecReference | Section(s) this case is derived from — e.g. `§2.1`, `§5.4 #43`, `§4.4`. |
 | Version | V1 / V2 / Both. |
 | Priority | High/Medium/Low, per SPEC.md §8.4's ordering (defects+security first, smoke second, capability-conflict confirmations third, etc.). |
