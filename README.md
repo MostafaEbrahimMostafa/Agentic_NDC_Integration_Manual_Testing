@@ -1,229 +1,344 @@
-# NDC Manual Testing
+# Agentic NDC Integration Manual Testing
 
-Manual QA project for the **NDC Integration API** — a supplier-abstraction layer that sits in
-front of ~38–50 airline/GDS backends (Amadeus, Sabre, Galileo, EgyptAir, Emirates, FlyNas, and
-others) and normalizes them into one JSON contract for flight search and booking.
+An **AI-assisted, agentic QA framework** for testing the NDC Integration API across airline and GDS suppliers. The project combines API specifications, Postman collections, structured manual test cases, reusable execution harnesses, Claude Code skills, and evidence-based reporting into one repeatable testing workflow.
 
-This repo is where that API's behavior is documented, tested, and reported on. It combines:
+It is designed to support the tester across the QA lifecycle — from understanding requirements and designing test cases to executing API scenarios, validating results, documenting defects, and maintaining the living specification. **AI assists the workflow; the tester remains responsible for scope, approvals, interpretation, and release decisions.**
 
-- A **spec** reverse-engineered from the Postman collections and the PRD of the companion Java
-  automation framework.
-- **Postman collections** (V1 and V2) used as the actual request source when running tests.
-- A set of **Claude Code skills** that generate test cases, execute them live, and report results
-  — so the whole QA cycle (analyze → generate → execute → report → file bugs → update the spec)
-  can be run consistently, by a person or by an AI agent, without re-deriving request shapes each time.
+---
 
-## Getting started from scratch
+## Project at a glance
 
-This walks a brand-new team member through everything needed to go from "just cloned the repo" to
-"ran a real test cycle against staging." Follow it top to bottom the first time; after that you'll
-only need the [daily workflow](#running-a-test-cycle) below.
+| Area | Description |
+|---|---|
+| System under test | NDC Integration API — a normalized API layer over airline/GDS supplier integrations |
+| API contracts | V1 and V2 |
+| Test approach | Manual API testing supported by AI agents, Postman, and reusable execution harnesses |
+| API tooling | Postman collections and Postman MCP integration |
+| Agent environment | Claude Code skills and project-specific instructions |
+| Execution | PowerShell-based V1 harness; Node.js-based V2 harnesses |
+| Evidence | Request/response call records, JSONL execution logs, Markdown and HTML reports |
+| Defect management | Evidence-gated bug reports and a centralized Bug Registry |
+| Test management integration | Azure DevOps test-case upload workflow |
+| Source of truth | `NDC_Integration/SPEC.md` |
 
-### 1. Prerequisites
+## Why this project exists
 
-Install these before doing anything else:
+The NDC Integration API provides a common JSON interface over multiple airline and GDS back ends. Although the API contract is normalized, supplier capabilities, booking behavior, supported flows, and live environment behavior can differ.
 
-| Tool | Why you need it | Check it's installed |
-|---|---|---|
-| **Git** | to clone this repo | `git --version` |
-| **Node.js 18+** | Claude Code CLI is an npm package | `node --version` |
-| **Claude Code CLI** | runs the skills that drive the whole QA cycle | `claude --version` (install with `npm install -g @anthropic-ai/claude-code` if missing) |
-| **PowerShell 5.1+** (Windows-native, already present) or **PowerShell 7+ (`pwsh`)** | the execution harness (`NDC_Integration/Harness/*.ps1`) and the launcher script are PowerShell | `$PSVersionTable.PSVersion` |
-| **Postman** (desktop app) | to browse/import the collections and inspect requests by hand, and useful for one-off manual exploration outside of Claude Code | any recent version |
+This project brings the testing knowledge and workflow together so that test design and execution are:
 
-You'll also need a Claude Code login/API access configured (`claude` will prompt you to
-authenticate on first run if it isn't).
+- **Specification-driven:** expected behavior is checked against the maintained API specification.
+- **Supplier-aware:** tests are scoped to an explicit supplier, credentials selector, host, and API version.
+- **Evidence-based:** verdicts are supported by captured execution evidence rather than assumptions.
+- **Repeatable:** test cases, prompts, harnesses, and reporting formats can be reused.
+- **Human-supervised:** ambiguous requirements, risky actions, specification changes, and defect decisions require human review or approval.
 
-### 2. Clone the repo
+## QA lifecycle
 
-```powershell
-git clone https://github.com/MostafaEbrahimMostafa/Agentic_NDC_Integration_Manual_Testing.git "NDC Manual Testing"
-cd "NDC Manual Testing"
+The main workflow connects requirement analysis, test design, execution, reporting, defect handling, and specification maintenance.
+
+```mermaid
+flowchart TD
+    A[Requirement / User Story] --> B[Analyze scope and acceptance criteria]
+    B --> C[Generate structured test cases]
+    C --> D[Review scope, supplier, host, selector and version]
+    D --> E[Execute API test cases]
+    E --> F[Capture requests, responses and evidence]
+    F --> G[Validate actual results against SPEC]
+    G --> H[Generate QA report]
+    G --> I{Defect meets evidence gate?}
+    I -- Yes --> J[Generate bug report and update registry]
+    I -- No --> K[Record finding / risk / unknown]
+    H --> L[Review results]
+    J --> L
+    K --> L
+    L --> M[Propose SPEC and Knowledge Base updates]
+    M --> N[Human review and approval]
 ```
 
-### 3. Import the Postman collections (optional but recommended)
+## Core capabilities
 
-The Postman collections are the actual request source the automated skills replay, but importing
-them into the Postman app lets you poke around by hand first:
+### 1. Requirement analysis and test design
 
-1. Open Postman → **Import** → select the whole `Postman_Collection/` folder (or the two
-   collection JSON files under `Collection_V1/` and `Collection_V2/`, plus the environment file).
-2. Import `Postman_Collection/Environment/STAG_ENV.postman_environment.json` as an environment and
-   select it in the top-right environment dropdown.
-3. Confirm the environment's variables look right (defaults shipped in the repo):
-   - `baseUrl` → `https://ndc-integration-stg-ne-3.azurewebsites.net/`
-   - `Supplier_Name` → `TravelportNdc`
-   - `Credentials_Selector` → `UAE`
-   - `x_api_key` → empty in the repo. Put the staging key in its **Current value** (ask the team
-     lead; it is not in git). The collections send it as `{{x_api_key}}`.
+Claude Code skills help transform a user story, requirement, endpoint, or existing specification into testable coverage.
 
-   For the harness and skills, also copy `.env.example` (repo root) to `.env` and set
-   `NDC_API_KEY=`. `.env` is git-ignored; never commit it.
-4. Send any request in the `Collection_V1` or `Collection_V2` folder to confirm you get a `200`
-   back — this proves your network/VPN access to staging is working before you involve Claude Code.
+- Analyze user stories and acceptance criteria; identify ambiguity and scope gaps.
+- Generate structured test cases from the API specification.
+- Cover positive, negative, boundary, validation, business-rule, security, integration, and regression scenarios.
+- Keep generated test cases aligned with the repository's CSV conventions and references to the specification.
 
-If you only ever plan to run tests through Claude Code (step 5 onward), you can skip the Postman
-desktop import — the skills read the same collection/environment JSON files directly from disk.
+### 2. API execution and validation
 
-### 4. Open the repo in Claude Code
+Test cases can be executed using the project's harnesses or through a Postman collection workflow.
 
-From the repo root:
+- Execute endpoint-level and end-to-end booking scenarios.
+- Support V1 and V2 contracts.
+- Scope each run to a selected supplier and credentials selector.
+- Capture response status, execution details, timing, and relevant evidence.
+- Validate actual behavior against the expected rules in `SPEC.md`.
+- Track PASS, FAIL, BLOCKED, and cases where the expected behavior remains UNKNOWN or INFERRED.
 
-```powershell
+### 3. QA reporting and defect documentation
+
+The reporting workflow persists run data and renders human-readable outputs.
+
+- Append execution events to JSONL run logs.
+- Generate Markdown and shareable HTML QA reports.
+- Produce time-breakdown reports when timing data is available.
+- Generate structured bug reports for defects that satisfy the project's evidence rules.
+- Maintain a central Bug Registry to connect permanent defect IDs, runs, and retest status.
+
+### 4. Retesting and regression support
+
+The retest workflow uses reusable reproduction recipes and a common runner to re-check reported defects.
+
+- Resolve bug references through the Bug Registry.
+- Execute approved reproduction steps.
+- Report outcomes such as Fixed, Still reproduces, Blocked, or Behaviour changed.
+- Run relevant neighbouring regression flows where configured.
+- Keep retest outputs and registry updates traceable.
+
+### 5. Living specification and knowledge base
+
+The API specification is the expected-behavior oracle; the Knowledge Base records observed supplier and environment facts.
+
+- Propose updates when execution confirms behavior currently marked UNKNOWN.
+- Show changes for review rather than silently changing expected behavior.
+- Keep supplier-specific capabilities, routes, known issues, and environment notes organized.
+- Require approval before applying specification or Knowledge Base changes.
+
+### 6. Azure DevOps integration
+
+A dedicated workflow supports uploading test cases to Azure DevOps under a user story, including Test Case work items and Tested By relationships. The workflow includes dry-run and approval steps; credentials are supplied locally and must never be committed.
+
+---
+
+## Agentic skills and workflows
+
+The project uses focused Claude Code skills rather than one unrestricted agent. Each skill has a defined responsibility and works with the repository's specification, prompts, templates, and output rules.
+
+| Skill / workflow | Responsibility |
+|---|---|
+| `Optimize_Prompt` | Clarifies incomplete testing requests and prepares an actionable prompt; it does not execute tests. |
+| `Analyze_User_Story` | Reviews requirements and acceptance criteria, identifying ambiguity and testable scope. |
+| `Generate_Test_Cases` | Creates structured test cases from the specification and requested scope. |
+| `Execute_Test_cases` | Coordinates test execution, evidence collection, and validation against expected results. |
+| `Generate_QA_Report` | Persists run data and renders Markdown, HTML, and timing reports. |
+| `Generate_Bug_Report` | Creates defect documentation for findings that pass the evidence gate. |
+| `Update_Spec_From_Findings` | Proposes specification and Knowledge Base updates based on confirmed findings. |
+| `Retest_Issues` | Re-tests registered defects using reusable recipes and the retest runner. |
+| `Upload_Test_Cases_To_ADO` | Uploads reviewed test cases to Azure DevOps through a controlled workflow. |
+| `Feature_Kickoff_Pages` | Creates feature-focused kickoff and review pages from project testing information. |
+| `Validate_TestData_Search` | Legacy workflow; unavailable since 2026-11-22 because the `TestData/` fixtures were removed. |
+
+Skills are maintained under `.claude/Skills/`. Their individual `SKILL.md` files define detailed behavior, inputs, guardrails, and output expectations. Reusable prompt templates are maintained under `NDC_Integration/Prompts/`.
+
+## Execution modes
+
+### Harness mode
+
+The recommended mode for repeatable CSV, TC-ID, endpoint, and flow execution where detailed evidence and QA verdicts are required.
+
+- **V1:** PowerShell 5.1 harness under `NDC_Integration/Harness/V1/`.
+- **V2:** Node.js harnesses using shared utilities under `NDC_Integration/Harness/_shared/`, with feature/supplier runners such as Availability, AirArabiaPlus, and Retest.
+- Produces run artifacts, including JSONL data and rendered reports.
+- Supports evidence collection and the project's defect verification process.
+
+See `NDC_Integration/KB/03_Technical/Harness_Guide.md` and `NDC_Integration/Harness/README.md`.
+
+### Postman MCP mode
+
+The Postman MCP server allows Claude Code to inspect and run configured Postman collections and environments.
+
+- Useful for collection-level smoke runs and checking collection behavior.
+- Collection runs execute the collection as a whole; the MCP workflow does not provide a folder filter.
+- A Postman collection result alone is not a substitute for the project's full QA evidence, JSONL reporting, or defect verification workflow.
+- Findings intended to become formal QA results or defects should be processed through the execution skills and, where needed, reproduced with the harness.
+
+See `NDC_Integration/KB/03_Technical/Postman_MCP_Guide.md` for setup, collection IDs, environment checks, and safety rules.
+
+---
+
+## Getting started
+
+### Prerequisites
+
+| Tool | Purpose |
+|---|---|
+| Git | Clone and manage the repository |
+| Node.js 18+ | Run Node.js harnesses and Claude Code CLI |
+| Claude Code CLI | Run the project's agentic skills |
+| PowerShell 5.1+ | Run the V1 harness on Windows |
+| Postman desktop | Optional: inspect and manually explore collections |
+| Postman API key | Required only when using the Postman MCP server |
+
+You also need authorized access to the target NDC environment and its API key. Obtain credentials through the team's approved secret-sharing channel.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MostafaEbrahimMostafa/Agentic_NDC_Integration_Manual_Testing.git
+cd Agentic_NDC_Integration_Manual_Testing
+```
+
+### 2. Configure local environment variables
+
+Copy `.env.example` to `.env` in the repository root and provide the authorized values:
+
+```dotenv
+NDC_API_KEY=your_authorized_staging_key
+NDC_CLIENT_ID=NDC-Core
+```
+
+The actual API key is not stored in the repository. The root `.env` file is git-ignored. **Never commit or print API keys, supplier credentials, or sensitive supplier debug payloads.**
+
+For Postman desktop usage, configure the `x_api_key` variable's Current value in the appropriate local Postman environment. Do not place secrets in shared or committed files.
+
+### 3. Open the project in Claude Code
+
+From the repository root:
+
+```bash
 claude
 ```
 
-Claude Code auto-discovers the skills under `.claude/Skills/` — you don't need to install or
-register anything. Confirm they're visible by typing `/` in the Claude Code prompt; you should see
-`Analyze_User_Story`, `Generate_Test_Cases`, `Execute_Test_cases`, `Generate_QA_Report`,
-`Generate_Bug_Report`, `Update_Spec_From_Findings`, `Validate_TestData_Search`, `Retest_Issues`, and
-`Optimize_Prompt` in the list. `Optimize_Prompt` is optional: it turns a vague request into a complete
-prompt (and asks for anything missing) before you run one of the other skills.
+Claude Code uses the project instructions in `CLAUDE.md` and the skills under `.claude/Skills/`. Review the project rules before running any tests.
 
-### 5. Read the source of truth once
+### 4. Read the essential project references
 
-Before generating or running anything, skim:
+Start with these documents:
 
-- `NDC_Integration/SPEC.md` — the API contract everything else is validated against.
-- `NDC_Integration/Harness/README.md` — how the execution harness works and what's already known
-  about the staging environment (which suppliers actually return offers, known collection defects).
+1. `CLAUDE.md` — project conventions, safety rules, and navigation.
+2. `NDC_Integration/KB/00_Start_Here.md` — onboarding path and first smoke-test guidance.
+3. `NDC_Integration/SPEC.md` — endpoint contracts, supplier capabilities, flows, and validation rules.
+4. `NDC_Integration/KB/03_Technical/Environments.md` — environment hosts and their usage.
+5. `NDC_Integration/KB/03_Technical/Harness_Guide.md` — execution harnesses and commands.
+6. `NDC_Integration/KB/03_Technical/Execution_Pipeline.md` — end-to-end execution and reporting pipeline.
 
-You don't need to memorize these — the skills read them automatically — but understanding what
-`SPEC.md` covers (§2 endpoints, §4 suppliers, §5 flows, §6 validation rules) makes the skills'
-output much easier to sanity-check.
+The supplier Knowledge Base under `NDC_Integration/KB/02_Suppliers/` should also be checked before choosing a supplier or route.
 
-## Running a test cycle
+### 5. Import Postman collections (optional)
 
-Drive the workflow with the prompt templates, typed straight into Claude Code. Postman access goes
-through the Postman MCP server configured in `.mcp.json` (key from the `POSTMAN_API_KEY` environment
-variable; check it is connected with `/mcp`).
+The collections are maintained under `Postman_Collection/`:
 
-### Prompt templates (full control over each stage)
+- `Collection_V1/`
+- `Collection_V2/`
+- `Environment/`
 
-Each skill has a fill-in-the-blanks template under `NDC_Integration/Prompts/`. A full cycle, in
-order:
+Import the relevant collection and environment into Postman when you want to inspect requests or perform manual exploration. Confirm the environment host, supplier, and credentials selector before sending requests.
 
-**1. Analyze a user story** (only if you're starting from a PRD/user-story doc, e.g.
-`NDC_Integration/Resources/SeatMap_UserStory.md`):
+### 6. Run a test cycle
 
-```
-Use Analyze_User_Story on NDC_Integration/Resources/SeatMap_UserStory.md
-```
+Use the prompt template at `NDC_Integration/Prompts/Execute_Test_Cases_Prompt_Template.md`. A complete execution request must identify:
 
-Answer any clarifying questions it asks — it will not guess. It hands back a "Testable Scope" you
-feed straight into step 2.
+- Test scope (CSV file, TC-IDs, endpoint, or flow).
+- Target host/environment.
+- Supplier.
+- Credentials selector.
+- API version (V1, V2, or both).
+- Run mode (harness or Postman MCP).
+- Whether booking-related calls are authorized.
 
-**2. Generate test cases** for an endpoint, flow range, or supplier:
+Example request:
 
-```
-Use Generate_Test_Cases to write test cases for the FareConfirm endpoint (SPEC.md §2), covering
-positive, negative, boundary, and security categories, for supplier TravelportNdc.
-```
-
-This appends CSV rows to the matching file under `NDC_Integration/TestCases/` (e.g.
-`TestCases_V2.csv`), following the house naming convention.
-
-**3. Execute the test cases** against staging (copy from
-`NDC_Integration/Prompts/Execute_Test_Cases_Prompt_Template.md` and fill in the brackets), e.g.:
-
-```
+```text
 Use Execute_Test_cases to run:
-- Scope: NDC_Integration/TestCases/_Generic/TestCases_V2.csv
-- Environment: staging (default)
-- Supplier: TravelportNdc
-- Credentials Selector: UAE
+- Scope: NDC_Integration/TestCases/_Generic/TestCases_Generic.csv
+- Host: <approved-staging-host>
+- Supplier: <supplier-name>
+- Credentials Selector: <selector>
+- Version: V2
+- Run mode: harness
+- Booking calls: not allowed
 
-Execute the whole scope, in order, start to finish. Report live, one test case at a time, with a
-running pass/fail/blocked total after each.
+Execute the requested scope and report each test case with its evidence and verdict.
 ```
 
-This automatically triggers **Generate_QA_Report** (live Markdown/JSONL persistence under
-`NDC_Integration/Artifacts/Logs/`, then a final HTML render) and, for any confirmed defects,
-**Generate_Bug_Report** — no separate ask needed for either.
+The example uses placeholders intentionally. Select a supplier, host, selector, and test scope that are currently verified for your environment; do not assume that a sample route or supplier is still available.
 
-**4. Reconcile the spec**, if the run confirmed anything that was `UNKNOWN` in `SPEC.md`:
+---
 
-```
-Use Update_Spec_From_Findings to reconcile SPEC.md with the last run.
-```
+## Project structure
 
-It always shows the exact diff and waits for your confirmation before touching `SPEC.md`.
-
-**5. (Housekeeping)** — `Validate_TestData_Search` is unavailable since 2026-11-22: the
-`NDC_Integration/TestData/` fixtures were removed.
-
-### What you'll get out of a run
-
-- `NDC_Integration/Artifacts/Logs/<timestamp>_<scope>.md` and `.jsonl` — live results as the run
-  happens.
-- `NDC_Integration/Artifacts/Logs/<timestamp>_<scope>.html` — a shareable report once the run ends.
-- `NDC_Integration/Artifacts/BugReports/<timestamp>_<scope>/` — one Markdown bug report per
-  confirmed defect.
-
-Open any existing `.html` file under `NDC_Integration/Artifacts/Logs/` first to see what a
-completed run looks like before running your own.
-
-## Folder guide
-
-```
-NDC Manual Testing/
-├── NDC_Integration/          # Everything QA: spec, test cases, results, resources
-│   ├── SPEC.md                   # Source of truth: endpoints, flows, suppliers, validation rules
-│   ├── Docs/                      # NDC_PRD.md (companion Java/TestNG framework PRD), framework enhancement plan
-│   ├── KB/                        # Knowledge base: business, per-supplier facts, technical, decisions
-│   ├── TestCases/                 # Test-case CSVs by feature: _Generic, Availability, Regression, Void, SeatMap, ...
-│   ├── Prompts/                   # Prompt templates, one per skill, for driving the QA cycle
-│   ├── Harness/                   # _shared (Node V2 client), V1 (PowerShell), Availability engine, AirArabiaPlus, Retest
-│   └── Artifacts/                 # Logs, BugReports, Retest outputs; Registry/ (Bug Registry); Analysis/ (user-story analyses, trackers)
-├── Postman_Collection/        # The actual Postman collections/environment used to call the API
-│   ├── Collection_V1/
-│   ├── Collection_V2/
-│   └── Environment/                # STAG_ENV — base URL, supplier, credentials selector
-└── .claude/Skills/             # Claude Code skills that automate the QA workflow (see below)
+```text
+.
+├── CLAUDE.md
+├── .env.example
+├── .claude/
+│   └── Skills/                  # Agentic QA skills and shared guardrails
+├── NDC_Integration/
+│   ├── SPEC.md                  # API testing source of truth
+│   ├── Docs/                    # Project and framework documentation
+│   ├── KB/                      # Business, supplier, technical and decision knowledge
+│   ├── TestCases/               # Structured test-case CSV files
+│   ├── Prompts/                 # Reusable prompts for QA workflows
+│   ├── Harness/                 # V1/V2 execution and retest harnesses
+│   └── Artifacts/
+│       ├── Logs/                # Run logs and QA reports
+│       ├── BugReports/          # Evidence-backed defect reports
+│       ├── Registry/            # Central Bug Registry
+│       ├── Retest/              # Retest outputs
+│       ├── Analysis/             # Requirement and analysis artifacts
+│       ├── Ado/                  # Azure DevOps integration artifacts
+│       └── Kickoff/              # Feature kickoff/review workspaces
+└── Postman_Collection/
+    ├── Collection_V1/
+    ├── Collection_V2/
+    └── Environment/
 ```
 
-## The QA workflow (skills)
+Generated run outputs and sensitive raw request/response data are local artifacts. Follow the repository's ignore rules and evidence-redaction requirements before sharing or committing any output.
 
-Each stage of testing is its own Claude Code skill. They're meant to be run in this order, but
-each can also be used standalone:
+## Evidence, safety, and quality rules
 
-| # | Skill | What it does |
-|---|---|---|
-| 1 | **Analyze_User_Story** | Reads a user story/PRD excerpt and checks its acceptance criteria against `SPEC.md`, flagging what's ambiguous or out of scope — before any test case is written. |
-| 2 | **Generate_Test_Cases** | Writes structured manual test cases (positive/negative/boundary/security/etc.) from `SPEC.md`, output as CSV rows matching the project's existing schema. |
-| 3 | **Execute_Test_cases** | Runs test cases live against staging using the Postman collections, compares actual vs. expected (per `SPEC.md`), and reports pass/fail with evidence. |
-| 4 | **Generate_QA_Report** | Persists execution results in real time as Markdown/JSONL, then renders a shareable HTML report once the run finishes. |
-| 5 | **Generate_Bug_Report** | Turns each confirmed defect from an execution run into a submittable Markdown bug report using the house template. |
-| 6 | **Update_Spec_From_Findings** | Reconciles `SPEC.md` with facts confirmed live during execution — always shows a diff and asks for confirmation before editing. |
-| — | **Validate_TestData_Search** | **Unavailable since 2026-11-22** (no `TestData/` fixtures). Was: checks that every fixture still returns live flights and repairs the ones that don't. |
-| — | **Retest_Issues** | RC regression: re-tests a bug list (Global/ADO/run IDs or a bug sheet) from the Bug Registry (`Artifacts/Registry/Bug_Registry.csv`) using approved repro recipes and one generic runner; verdict per bug (Fixed / Still reproduces / Blocked / Behaviour changed) plus neighbour flows. |
+The project applies explicit guardrails to prevent unsupported conclusions and unsafe test execution:
 
-**Golden rule across all skills:** nothing gets guessed. If a fact isn't confirmed by the spec or
-a live call, it's labeled `UNKNOWN` (or `INFERRED` when reasonably deduced) rather than assumed.
+1. **Specification is the oracle.** Expected results must be supported by `SPEC.md`. Unconfirmed behavior is labeled UNKNOWN or INFERRED.
+2. **No guessed execution context.** Supplier, host, credentials selector, version, scope, and run mode must be explicit.
+3. **Protect credentials and supplier data.** Never commit API keys, supplier usernames/passwords, or sensitive supplier request/response debug bodies.
+4. **Control booking actions.** Book, BookAfterHold, Void, and CancelAfterHold must not run against a non-staging host without explicit authorization. Production Postman environments must not be used for collection runs.
+5. **Respect supplier scope.** A supplier-specific run must not send requests to unrelated suppliers.
+6. **Prefer sequential execution.** Parallel requests can cause supplier-side rate limits and false failures; follow the supplier-specific guidance.
+7. **Re-check empty inventory.** A single empty offers response is not sufficient evidence that no inventory exists.
+8. **Require evidence before filing defects.** A defect must pass the project's evidence verification gate, including reproducibility, a confirmed non-INFERRED specification rule, and an independent second opinion.
+9. **Require human approval for changes.** Specification and Knowledge Base updates are proposed for review before they are applied.
+10. **Track cleanup.** Any live hold or PNR left by a run must be recorded in the run report.
 
-## Key concepts
+Full rules are maintained in `CLAUDE.md` and `.claude/Skills/_shared/AI_Guardrails.md`.
 
-- **V1 vs V2** — Two parallel, independently versioned API contracts. V1 is simpler (no separate
-  passenger step); V2 adds `AddPassenger`, ancillaries, seat maps, and fare re-validation. They are
-  *not* interchangeable — see `SPEC.md` §1.4 for the full contract diff.
-- **Supplier + Credentials Selector** — Every request is scoped to a `supplier` (e.g.
-  `TravelportNdc`) and a `credentialsSelector` (e.g. `UAE`, a region/credential set). Capability
-  (Bundle, Hold, Ancillary, SeatMap support) varies by supplier and must be checked before
-  scheduling a test — see `SPEC.md` §4.
-- **Flows** — 89 defined end-to-end booking flows (24 for V1, 65 for V2), each a specific chain
-  like `Search → FareConfirm → Book → Retrieve`, gated by supplier capability.
-- **Living spec** — `SPEC.md` is expected to change as tests confirm or contradict it. Updates
-  only happen through `Update_Spec_From_Findings`, never silently.
+## Test outputs
 
-## Where to start
+Depending on the workflow, a completed run can produce:
 
-- New to the project? Follow [Getting started from scratch](#getting-started-from-scratch) top to
-  bottom, then read `NDC_Integration/KB/00_Start_Here.md` (the project Knowledge Base: domain,
-  supplier facts, environments, lessons learned) and run your first smoke test from there.
-- To understand the API itself: read `NDC_Integration/SPEC.md`.
-- To understand the QA automation this project builds on top of: read `NDC_Integration/Docs/NDC_PRD.md`.
-- To run a test cycle: see [Running a test cycle](#running-a-test-cycle), or jump straight to the
-  `Generate_Test_Cases` or `Execute_Test_cases` skill (see `NDC_Integration/Prompts/` for
-  ready-to-use prompt templates).
-- To see what a completed run looks like: open any `.html` file under
-  `NDC_Integration/Artifacts/Logs/`.
+| Artifact | Location |
+|---|---|
+| JSONL execution data | `NDC_Integration/Artifacts/Logs/<run-slug>.jsonl` |
+| Markdown QA report | `NDC_Integration/Artifacts/Logs/<run-slug>.md` |
+| HTML QA report | `NDC_Integration/Artifacts/Logs/<run-slug>.html` |
+| HTML time breakdown | `NDC_Integration/Artifacts/Logs/<run-slug>_TimeBreakdown.html` |
+| Bug reports | `NDC_Integration/Artifacts/BugReports/<run-slug>/` |
+| Bug Registry | `NDC_Integration/Artifacts/Registry/Bug_Registry.csv` |
+| Retest reports | `NDC_Integration/Artifacts/Retest/` |
+
+Exact outputs depend on the selected skill and run mode. Not every workflow produces every artifact.
+
+## Documentation map
+
+| Topic | Reference |
+|---|---|
+| API endpoints, versions, flows, and validation | `NDC_Integration/SPEC.md` |
+| Project onboarding | `NDC_Integration/KB/00_Start_Here.md` |
+| Supplier capabilities and known behavior | `NDC_Integration/KB/02_Suppliers/` |
+| Environment hosts | `NDC_Integration/KB/03_Technical/Environments.md` |
+| Execution pipeline | `NDC_Integration/KB/03_Technical/Execution_Pipeline.md` |
+| Harness usage | `NDC_Integration/KB/03_Technical/Harness_Guide.md` |
+| Postman MCP usage | `NDC_Integration/KB/03_Technical/Postman_MCP_Guide.md` |
+| AI guardrails | `.claude/Skills/_shared/AI_Guardrails.md` |
+| Output formats and validation | `.claude/Skills/_shared/Output_Contracts.md` |
+| Reusable prompts | `NDC_Integration/Prompts/` |
+
+---
+
+## Project focus
+
+**Agentic QA with a tester in control:** use AI to accelerate analysis, test design, execution support, evidence organization, and reporting — while preserving specification-based validation, traceability, safety checks, and human approval at critical decision points.
