@@ -1,0 +1,1068 @@
+{
+ "title": "Re-Issue Kickoff Review",
+ "eyebrow": "QA kickoff review · Product Owner",
+ "headline": [
+  "Re-Issue:",
+  "change a ticketed flight"
+ ],
+ "lede": "A traveller who already holds a ticket can move to a new date, route or fare. We swap the old ticket for a new one, charge the difference plus any change penalty, and the booking reference stays the same.",
+ "hero": {
+  "aria": "Illustration: the original ticket is exchanged for a new ticket under the same booking reference",
+  "before": {
+   "tag": "Original ticket",
+   "from": "DXB",
+   "to": "MCT",
+   "rows": [
+    [
+     "Booking ref",
+     "SAMPLE",
+     true
+    ],
+    [
+     "Ticket",
+     "•••• 0001"
+    ],
+    [
+     "Flight date",
+     "14 Dec"
+    ]
+   ],
+   "stub": [
+    "ECONOMY",
+    "1 ADT"
+   ]
+  },
+  "after": {
+   "tag": "New ticket",
+   "from": "DXB",
+   "to": "MCT",
+   "rows": [
+    [
+     "Booking ref",
+     "SAMPLE",
+     true,
+     "same"
+    ],
+    [
+     "Ticket",
+     "•••• 0002 new"
+    ],
+    [
+     "Flight date",
+     "21 Dec"
+    ]
+   ],
+   "stub": [
+    "ECONOMY",
+    "1 ADT"
+   ]
+  },
+  "stamp": "EXCHANGED",
+  "note": "Example data only. DXB→MCT is the sample route in the Re-Issue collection."
+ },
+ "summary": [
+  {
+   "n": 5,
+   "label": "steps in the traveller's journey"
+  },
+  {
+   "n": 4,
+   "label": "new API calls, plus the existing Retrieve"
+  },
+  {
+   "n": 3,
+   "label": "suppliers: Oman Air, Aegean, AJet"
+  },
+  {
+   "n": 1,
+   "label": "booking reference, kept from start to end"
+  }
+ ],
+ "journey": {
+  "eyebrow": "The journey",
+  "title": "Five steps from \"I want to change\" to a new ticket",
+  "lede": "Pick what the traveller changes: the date, the origin, the destination or the booking class. Then press play to watch the whole change happen: the traveller's screen on the left, the messages moving between the app, our API and the airline on the right, and below them the real API request and response as QA sends it in Postman.",
+  "variantPrompt": "What does the traveller change?",
+  "lanes": [
+   "Travel app",
+   "Our API",
+   "Airline"
+  ],
+  "postman": {
+   "folder": "5. Reissue",
+   "headers": [
+    [
+     "x-api-key",
+     "{{apiKey}}"
+    ],
+    [
+     "Client-Id",
+     "{{clientId}}"
+    ]
+   ]
+  },
+  "variants": [
+   {
+    "id": "date",
+    "label": "Date",
+    "sub": "Same route, new day",
+    "icon": "calendar",
+    "strip": {
+     "label": "Date change",
+     "before": [
+      "DXB",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "after": [
+      "DXB",
+      "→",
+      "MCT",
+      "21 Dec",
+      "Economy (N)"
+     ],
+     "hot": [
+      3
+     ]
+    },
+    "board": {
+     "Route": [
+      "DXB-MCT",
+      "DXB-MCT"
+     ],
+     "Flight date": [
+      "14 DEC",
+      "21 DEC"
+     ],
+     "Booking class": [
+      "N ECONOMY",
+      "N ECONOMY"
+     ]
+    },
+    "steps": [
+     {
+      "nm": "Check",
+      "ep": "Eligibility",
+      "say": "\"Can I change my flight?\"",
+      "req": "Eligibility",
+      "res": "isChangeable: yes",
+      "sys": [
+       "Looks up the ticketed booking by its reference.",
+       "Answers whether it can be changed."
+      ],
+      "qa": [
+       "A ticketed booking gets a yes.",
+       "Wrong or missing booking details are refused."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant</span></div><span class=\"muted small\">What do you want to change?</span><div class=\"dates\"><span class=\"on\">DATE</span><span>FROM</span><span>TO</span><span>CLASS</span></div><div class=\"cta tap\">Change flight</div><span class=\"pill late\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> This booking can be changed</span>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Eligibility",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}",
+       "response": "{\n  \"isChangeable\": true\n}",
+       "checks": [
+        "Status code is 200",
+        "isChangeable is true for a ticketed booking"
+       ],
+       "next": "Next: Reshop sends the same booking details plus the new date."
+      }
+     },
+     {
+      "nm": "Find new flights",
+      "ep": "Reshop",
+      "say": "\"Show me other dates.\"",
+      "req": "Reshop · new date + all passengers",
+      "res": "offers + change price",
+      "sys": [
+       "Searches the same route on the new date for the whole party.",
+       "Each offer carries its change amount."
+      ],
+      "qa": [
+       "Every passenger is included, same types and counts.",
+       "The amount on each offer adds up.",
+       "Every offer matches the requested route and date."
+      ],
+      "screen": "<h4>Pick a new date</h4><div class=\"dates\"><span>19 DEC</span><span class=\"on\">21 DEC</span><span>22 DEC</span><span>24 DEC</span></div><div class=\"opt sel\"><b>Economy Comfort</b><b>4,707</b><small>DXB → MCT · 21 Dec</small><small>EGP to pay</small></div><div class=\"opt\"><b>Flex</b><b>1,740</b><small>no penalty</small><small>EGP to pay</small></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reshop",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-21T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}",
+       "response": "{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → MCT, 21 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 1500,\n        \"taxDifference\": 240,\n        \"penalty\": 2967,\n        \"totalPayable\": 4707\n      }\n    }\n    // … more offers\n  ]\n}",
+       "checks": [
+        "Status code is 200",
+        "offers is not empty",
+        "Every passenger of the booking is in the request",
+        "Every offer matches the requested route and date",
+        "modifyPrice parts add up to totalPayable"
+       ],
+       "next": "Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."
+      }
+     },
+     {
+      "nm": "Confirm price",
+      "ep": "Reprice",
+      "say": "\"This one. What is the final amount?\"",
+      "req": "Reprice · chosen offer",
+      "res": "confirmed price",
+      "sys": [
+       "Confirms the price of the chosen offer.",
+       "Returns an offer that is ready to exchange."
+      ],
+      "qa": [
+       "The price matches the offer the traveller picked.",
+       "Only an offer from this search is accepted."
+      ],
+      "screen": "<h4>Review your change</h4><div class=\"card\"><span class=\"muted small\">Date change</span><span><span class=\"strike\">14 Dec</span> → <b class=\"hl\">21 Dec</b></span></div><div class=\"card\"><div class=\"row\"><span>Fare difference</span><b>1,500</b></div><div class=\"row\"><span>Tax difference</span><b>240</b></div><div class=\"row\"><span>Change penalty</span><b>2,967</b></div></div><div class=\"card\"><div class=\"row\"><span>You pay (EGP)</span><span class=\"big\">4,707</span></div></div><div class=\"cta tap\">Confirm change</div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reprice",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "Same offer the traveller picked",
+        "Price matches the Reshop offer"
+       ],
+       "next": "Saved: the new responseId + offerId → sent to Exchange."
+      }
+     },
+     {
+      "nm": "Exchange",
+      "ep": "Exchange",
+      "say": "\"Change it.\"",
+      "req": "Exchange",
+      "res": "same booking ref + new tickets",
+      "sys": [
+       "Issues new tickets for everyone on the booking.",
+       "Keeps the booking reference."
+      ],
+      "qa": [
+       "The booking reference is unchanged.",
+       "Every passenger gets a new ticket number.",
+       "An offer can be used only once."
+      ],
+      "screen": "<h4>Issuing new tickets</h4><div class=\"bar\"><i></i></div><span class=\"muted\">Exchanging 3 tickets…</span><div class=\"card late\"><span class=\"pill\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> New tickets issued</span><div class=\"row\"><span>Booking ref</span><b class=\"mono\">SAMPLE</b></div><div class=\"row\"><span>Tickets</span><b class=\"mono\">•••• 0004–0006</b></div></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Exchange",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "pnr is the same as the booked pnr",
+        "One new ticket number per passenger"
+       ],
+       "next": "Next: Retrieve the booking with the same pnr."
+      }
+     },
+     {
+      "nm": "See updated trip",
+      "ep": "Retrieve",
+      "say": "\"Show my booking.\"",
+      "req": "Retrieve",
+      "res": "updated itinerary",
+      "sys": [
+       "Returns the booking with the new flight and the new tickets."
+      ],
+      "qa": [
+       "Only the new flight is listed.",
+       "The new tickets can still be cancelled (voided).",
+       "Nothing is returned without a valid API key."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card fadeout\"><div class=\"row\"><b class=\"strike\">DXB → MCT</b><span class=\"pill amb\">Replaced</span></div><span class=\"strike\">14 Dec · Economy (N)</span></div><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span><b class=\"hl\">21 Dec</b> · Economy (N) · 2 adults, 1 infant</span><span class=\"muted mono\">Booking ref SAMPLE</span></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/FlightBooking/Retrieve",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → MCT · 21 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}",
+       "checks": [
+        "Status code is 200",
+        "Only the new flight is listed",
+        "tickets show the new numbers"
+       ],
+       "next": "End of the flow: the traveller sees the changed trip."
+      }
+     }
+    ]
+   },
+   {
+    "id": "origin",
+    "label": "Origin",
+    "sub": "Fly from somewhere else",
+    "icon": "takeoff",
+    "strip": {
+     "label": "Origin change",
+     "before": [
+      "DXB",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "after": [
+      "AUH",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "hot": [
+      0
+     ]
+    },
+    "board": {
+     "Route": [
+      "DXB-MCT",
+      "AUH-MCT"
+     ],
+     "Flight date": [
+      "14 DEC",
+      "14 DEC"
+     ],
+     "Booking class": [
+      "N ECONOMY",
+      "N ECONOMY"
+     ]
+    },
+    "steps": [
+     {
+      "nm": "Check",
+      "ep": "Eligibility",
+      "say": "\"Can I change my flight?\"",
+      "req": "Eligibility",
+      "res": "isChangeable: yes",
+      "sys": [
+       "Looks up the ticketed booking by its reference.",
+       "Answers whether it can be changed."
+      ],
+      "qa": [
+       "A ticketed booking gets a yes.",
+       "Wrong or missing booking details are refused."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant</span></div><span class=\"muted small\">What do you want to change?</span><div class=\"dates\"><span>DATE</span><span class=\"on\">FROM</span><span>TO</span><span>CLASS</span></div><div class=\"cta tap\">Change flight</div><span class=\"pill late\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> This booking can be changed</span>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Eligibility",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}",
+       "response": "{\n  \"isChangeable\": true\n}",
+       "checks": [
+        "Status code is 200",
+        "isChangeable is true for a ticketed booking"
+       ],
+       "next": "Next: Reshop sends the same booking details plus the new origin."
+      }
+     },
+     {
+      "nm": "Find new flights",
+      "ep": "Reshop",
+      "say": "\"I want to fly from Abu Dhabi instead.\"",
+      "req": "Reshop · new origin + all passengers",
+      "res": "offers + change price",
+      "sys": [
+       "Searches the new route for the whole party.",
+       "Each offer carries its change amount."
+      ],
+      "qa": [
+       "Every passenger is included, same types and counts.",
+       "The amount on each offer adds up.",
+       "Every offer matches the requested route and date."
+      ],
+      "screen": "<h4>Change where you fly from</h4><div class=\"card\"><div class=\"row\"><span>From</span><span><span class=\"strike\">DXB</span> <b class=\"hl\">AUH</b></span></div><div class=\"row\"><span>To</span><b>MCT</b></div><div class=\"row\"><span>Date</span><b>14 Dec</b></div></div><div class=\"opt sel\"><b>Economy Comfort</b><b>5,377</b><small>AUH → MCT · 14 Dec</small><small>EGP to pay</small></div><div class=\"opt\"><b>Flex</b><b>2,410</b><small>no penalty</small><small>EGP to pay</small></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reshop",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"AUH\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}",
+       "response": "{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // AUH → MCT, 14 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 2100,\n        \"taxDifference\": 310,\n        \"penalty\": 2967,\n        \"totalPayable\": 5377\n      }\n    }\n    // … more offers\n  ]\n}",
+       "checks": [
+        "Status code is 200",
+        "offers is not empty",
+        "Every passenger of the booking is in the request",
+        "Every offer matches the requested route and date",
+        "modifyPrice parts add up to totalPayable"
+       ],
+       "next": "Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."
+      }
+     },
+     {
+      "nm": "Confirm price",
+      "ep": "Reprice",
+      "say": "\"This one. What is the final amount?\"",
+      "req": "Reprice · chosen offer",
+      "res": "confirmed price",
+      "sys": [
+       "Confirms the price of the chosen offer.",
+       "Returns an offer that is ready to exchange."
+      ],
+      "qa": [
+       "The price matches the offer the traveller picked.",
+       "Only an offer from this search is accepted."
+      ],
+      "screen": "<h4>Review your change</h4><div class=\"card\"><span class=\"muted small\">Origin change</span><span><span class=\"strike\">DXB</span> → <b class=\"hl\">AUH</b></span></div><div class=\"card\"><div class=\"row\"><span>Fare difference</span><b>2,100</b></div><div class=\"row\"><span>Tax difference</span><b>310</b></div><div class=\"row\"><span>Change penalty</span><b>2,967</b></div></div><div class=\"card\"><div class=\"row\"><span>You pay (EGP)</span><span class=\"big\">5,377</span></div></div><div class=\"cta tap\">Confirm change</div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reprice",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "Same offer the traveller picked",
+        "Price matches the Reshop offer"
+       ],
+       "next": "Saved: the new responseId + offerId → sent to Exchange."
+      }
+     },
+     {
+      "nm": "Exchange",
+      "ep": "Exchange",
+      "say": "\"Change it.\"",
+      "req": "Exchange",
+      "res": "same booking ref + new tickets",
+      "sys": [
+       "Issues new tickets for everyone on the booking.",
+       "Keeps the booking reference."
+      ],
+      "qa": [
+       "The booking reference is unchanged.",
+       "Every passenger gets a new ticket number.",
+       "An offer can be used only once."
+      ],
+      "screen": "<h4>Issuing new tickets</h4><div class=\"bar\"><i></i></div><span class=\"muted\">Exchanging 3 tickets…</span><div class=\"card late\"><span class=\"pill\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> New tickets issued</span><div class=\"row\"><span>Booking ref</span><b class=\"mono\">SAMPLE</b></div><div class=\"row\"><span>Tickets</span><b class=\"mono\">•••• 0004–0006</b></div></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Exchange",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "pnr is the same as the booked pnr",
+        "One new ticket number per passenger"
+       ],
+       "next": "Next: Retrieve the booking with the same pnr."
+      }
+     },
+     {
+      "nm": "See updated trip",
+      "ep": "Retrieve",
+      "say": "\"Show my booking.\"",
+      "req": "Retrieve",
+      "res": "updated itinerary",
+      "sys": [
+       "Returns the booking with the new flight and the new tickets."
+      ],
+      "qa": [
+       "Only the new flight is listed.",
+       "The new tickets can still be cancelled (voided).",
+       "Nothing is returned without a valid API key."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card fadeout\"><div class=\"row\"><b class=\"strike\">DXB → MCT</b><span class=\"pill amb\">Replaced</span></div><span class=\"strike\">14 Dec · Economy (N)</span></div><div class=\"card\"><div class=\"row\"><b><span class=\"hl\">AUH → MCT</span></b><span class=\"pill\">Ticketed</span></div><span>14 Dec · Economy (N) · 2 adults, 1 infant</span><span class=\"muted mono\">Booking ref SAMPLE</span></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/FlightBooking/Retrieve",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* AUH → MCT · 14 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}",
+       "checks": [
+        "Status code is 200",
+        "Only the new flight is listed",
+        "tickets show the new numbers"
+       ],
+       "next": "End of the flow: the traveller sees the changed trip."
+      }
+     }
+    ]
+   },
+   {
+    "id": "destination",
+    "label": "Destination",
+    "sub": "Fly somewhere else",
+    "icon": "landing",
+    "strip": {
+     "label": "Destination change",
+     "before": [
+      "DXB",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "after": [
+      "DXB",
+      "→",
+      "SLL",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "hot": [
+      2
+     ]
+    },
+    "board": {
+     "Route": [
+      "DXB-MCT",
+      "DXB-SLL"
+     ],
+     "Flight date": [
+      "14 DEC",
+      "14 DEC"
+     ],
+     "Booking class": [
+      "N ECONOMY",
+      "N ECONOMY"
+     ]
+    },
+    "steps": [
+     {
+      "nm": "Check",
+      "ep": "Eligibility",
+      "say": "\"Can I change my flight?\"",
+      "req": "Eligibility",
+      "res": "isChangeable: yes",
+      "sys": [
+       "Looks up the ticketed booking by its reference.",
+       "Answers whether it can be changed."
+      ],
+      "qa": [
+       "A ticketed booking gets a yes.",
+       "Wrong or missing booking details are refused."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant</span></div><span class=\"muted small\">What do you want to change?</span><div class=\"dates\"><span>DATE</span><span>FROM</span><span class=\"on\">TO</span><span>CLASS</span></div><div class=\"cta tap\">Change flight</div><span class=\"pill late\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> This booking can be changed</span>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Eligibility",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}",
+       "response": "{\n  \"isChangeable\": true\n}",
+       "checks": [
+        "Status code is 200",
+        "isChangeable is true for a ticketed booking"
+       ],
+       "next": "Next: Reshop sends the same booking details plus the new destination."
+      }
+     },
+     {
+      "nm": "Find new flights",
+      "ep": "Reshop",
+      "say": "\"I need to go to Salalah instead.\"",
+      "req": "Reshop · new destination + all passengers",
+      "res": "offers + change price",
+      "sys": [
+       "Searches the new route for the whole party.",
+       "Each offer carries its change amount."
+      ],
+      "qa": [
+       "Every passenger is included, same types and counts.",
+       "The amount on each offer adds up.",
+       "Every offer matches the requested route and date."
+      ],
+      "screen": "<h4>Change where you fly to</h4><div class=\"card\"><div class=\"row\"><span>From</span><b>DXB</b></div><div class=\"row\"><span>To</span><span><span class=\"strike\">MCT</span> <b class=\"hl\">SLL</b></span></div><div class=\"row\"><span>Date</span><b>14 Dec</b></div></div><div class=\"opt sel\"><b>Economy Comfort</b><b>6,887</b><small>DXB → SLL · 14 Dec</small><small>EGP to pay</small></div><div class=\"opt\"><b>Flex</b><b>3,920</b><small>no penalty</small><small>EGP to pay</small></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reshop",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"SLL\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}",
+       "response": "{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → SLL, 14 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 3400,\n        \"taxDifference\": 520,\n        \"penalty\": 2967,\n        \"totalPayable\": 6887\n      }\n    }\n    // … more offers\n  ]\n}",
+       "checks": [
+        "Status code is 200",
+        "offers is not empty",
+        "Every passenger of the booking is in the request",
+        "Every offer matches the requested route and date",
+        "modifyPrice parts add up to totalPayable"
+       ],
+       "next": "Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."
+      }
+     },
+     {
+      "nm": "Confirm price",
+      "ep": "Reprice",
+      "say": "\"This one. What is the final amount?\"",
+      "req": "Reprice · chosen offer",
+      "res": "confirmed price",
+      "sys": [
+       "Confirms the price of the chosen offer.",
+       "Returns an offer that is ready to exchange."
+      ],
+      "qa": [
+       "The price matches the offer the traveller picked.",
+       "Only an offer from this search is accepted."
+      ],
+      "screen": "<h4>Review your change</h4><div class=\"card\"><span class=\"muted small\">Destination change</span><span><span class=\"strike\">MCT</span> → <b class=\"hl\">SLL</b></span></div><div class=\"card\"><div class=\"row\"><span>Fare difference</span><b>3,400</b></div><div class=\"row\"><span>Tax difference</span><b>520</b></div><div class=\"row\"><span>Change penalty</span><b>2,967</b></div></div><div class=\"card\"><div class=\"row\"><span>You pay (EGP)</span><span class=\"big\">6,887</span></div></div><div class=\"cta tap\">Confirm change</div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reprice",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "Same offer the traveller picked",
+        "Price matches the Reshop offer"
+       ],
+       "next": "Saved: the new responseId + offerId → sent to Exchange."
+      }
+     },
+     {
+      "nm": "Exchange",
+      "ep": "Exchange",
+      "say": "\"Change it.\"",
+      "req": "Exchange",
+      "res": "same booking ref + new tickets",
+      "sys": [
+       "Issues new tickets for everyone on the booking.",
+       "Keeps the booking reference."
+      ],
+      "qa": [
+       "The booking reference is unchanged.",
+       "Every passenger gets a new ticket number.",
+       "An offer can be used only once."
+      ],
+      "screen": "<h4>Issuing new tickets</h4><div class=\"bar\"><i></i></div><span class=\"muted\">Exchanging 3 tickets…</span><div class=\"card late\"><span class=\"pill\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> New tickets issued</span><div class=\"row\"><span>Booking ref</span><b class=\"mono\">SAMPLE</b></div><div class=\"row\"><span>Tickets</span><b class=\"mono\">•••• 0004–0006</b></div></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Exchange",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "pnr is the same as the booked pnr",
+        "One new ticket number per passenger"
+       ],
+       "next": "Next: Retrieve the booking with the same pnr."
+      }
+     },
+     {
+      "nm": "See updated trip",
+      "ep": "Retrieve",
+      "say": "\"Show my booking.\"",
+      "req": "Retrieve",
+      "res": "updated itinerary",
+      "sys": [
+       "Returns the booking with the new flight and the new tickets."
+      ],
+      "qa": [
+       "Only the new flight is listed.",
+       "The new tickets can still be cancelled (voided).",
+       "Nothing is returned without a valid API key."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card fadeout\"><div class=\"row\"><b class=\"strike\">DXB → MCT</b><span class=\"pill amb\">Replaced</span></div><span class=\"strike\">14 Dec · Economy (N)</span></div><div class=\"card\"><div class=\"row\"><b><span class=\"hl\">DXB → SLL</span></b><span class=\"pill\">Ticketed</span></div><span>14 Dec · Economy (N) · 2 adults, 1 infant</span><span class=\"muted mono\">Booking ref SAMPLE</span></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/FlightBooking/Retrieve",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → SLL · 14 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}",
+       "checks": [
+        "Status code is 200",
+        "Only the new flight is listed",
+        "tickets show the new numbers"
+       ],
+       "next": "End of the flow: the traveller sees the changed trip."
+      }
+     }
+    ]
+   },
+   {
+    "id": "cls",
+    "label": "Booking class",
+    "sub": "Same flight, higher class",
+    "icon": "seat",
+    "strip": {
+     "label": "Booking class change",
+     "before": [
+      "DXB",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Economy (N)"
+     ],
+     "after": [
+      "DXB",
+      "→",
+      "MCT",
+      "14 Dec",
+      "Business (I)"
+     ],
+     "hot": [
+      4
+     ]
+    },
+    "board": {
+     "Route": [
+      "DXB-MCT",
+      "DXB-MCT"
+     ],
+     "Flight date": [
+      "14 DEC",
+      "14 DEC"
+     ],
+     "Booking class": [
+      "N ECONOMY",
+      "I BUSINESS"
+     ]
+    },
+    "steps": [
+     {
+      "nm": "Check",
+      "ep": "Eligibility",
+      "say": "\"Can I change my flight?\"",
+      "req": "Eligibility",
+      "res": "isChangeable: yes",
+      "sys": [
+       "Looks up the ticketed booking by its reference.",
+       "Answers whether it can be changed."
+      ],
+      "qa": [
+       "A ticketed booking gets a yes.",
+       "Wrong or missing booking details are refused."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant</span></div><span class=\"muted small\">What do you want to change?</span><div class=\"dates\"><span>DATE</span><span>FROM</span><span>TO</span><span class=\"on\">CLASS</span></div><div class=\"cta tap\">Change flight</div><span class=\"pill late\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> This booking can be changed</span>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Eligibility",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}",
+       "response": "{\n  \"isChangeable\": true\n}",
+       "checks": [
+        "Status code is 200",
+        "isChangeable is true for a ticketed booking"
+       ],
+       "next": "Next: Reshop sends the same booking details plus the same route and date; the traveller picks the higher class from the offers."
+      }
+     },
+     {
+      "nm": "Find new flights",
+      "ep": "Reshop",
+      "say": "\"Same flight, but in Business.\"",
+      "req": "Reshop · higher class + all passengers",
+      "res": "offers + change price",
+      "sys": [
+       "Searches the same route and date for the whole party.",
+       "The traveller picks an offer in a higher class; each offer carries its change amount."
+      ],
+      "qa": [
+       "Every passenger is included, same types and counts.",
+       "The amount on each offer adds up.",
+       "Only the same or a higher class is offered."
+      ],
+      "screen": "<h4>Same flight, pick a class</h4><div class=\"dates\"><span>ECONOMY</span><span class=\"on\">BUSINESS</span></div><span class=\"pill amb\">Same or higher class only</span><div class=\"opt\"><b>Economy Flex</b><b>1,740</b><small>08:10 · class N</small><small>EGP to pay</small></div><div class=\"opt sel\"><b>Business Comfort</b><b>13,417</b><small>08:10 · class I</small><small>EGP to pay</small></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reshop",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}",
+       "response": "{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → MCT, 14 Dec, Business Comfort (class I)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 9800,\n        \"taxDifference\": 650,\n        \"penalty\": 2967,\n        \"totalPayable\": 13417\n      }\n    }\n    // … more offers\n  ]\n}",
+       "checks": [
+        "Status code is 200",
+        "offers is not empty",
+        "Every passenger of the booking is in the request",
+        "Offers include only the same or a higher class",
+        "modifyPrice parts add up to totalPayable"
+       ],
+       "next": "Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."
+      }
+     },
+     {
+      "nm": "Confirm price",
+      "ep": "Reprice",
+      "say": "\"This one. What is the final amount?\"",
+      "req": "Reprice · chosen offer",
+      "res": "confirmed price",
+      "sys": [
+       "Confirms the price of the chosen offer.",
+       "Returns an offer that is ready to exchange."
+      ],
+      "qa": [
+       "The price matches the offer the traveller picked.",
+       "Only an offer from this search is accepted."
+      ],
+      "screen": "<h4>Review your change</h4><div class=\"card\"><span class=\"muted small\">Booking class change</span><span><span class=\"strike\">Economy (N)</span> → <b class=\"hl\">Business (I)</b></span></div><div class=\"card\"><div class=\"row\"><span>Fare difference</span><b>9,800</b></div><div class=\"row\"><span>Tax difference</span><b>650</b></div><div class=\"row\"><span>Change penalty</span><b>2,967</b></div></div><div class=\"card\"><div class=\"row\"><span>You pay (EGP)</span><span class=\"big\">13,417</span></div></div><div class=\"cta tap\">Confirm change</div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Reprice",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "Same offer the traveller picked",
+        "Price matches the Reshop offer"
+       ],
+       "next": "Saved: the new responseId + offerId → sent to Exchange."
+      }
+     },
+     {
+      "nm": "Exchange",
+      "ep": "Exchange",
+      "say": "\"Change it.\"",
+      "req": "Exchange",
+      "res": "same booking ref + new tickets",
+      "sys": [
+       "Issues new tickets for everyone on the booking.",
+       "Keeps the booking reference."
+      ],
+      "qa": [
+       "The booking reference is unchanged.",
+       "Every passenger gets a new ticket number.",
+       "An offer can be used only once."
+      ],
+      "screen": "<h4>Issuing new tickets</h4><div class=\"bar\"><i></i></div><span class=\"muted\">Exchanging 3 tickets…</span><div class=\"card late\"><span class=\"pill\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg> New tickets issued</span><div class=\"row\"><span>Booking ref</span><b class=\"mono\">SAMPLE</b></div><div class=\"row\"><span>Tickets</span><b class=\"mono\">•••• 0004–0006</b></div></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/Reissue/Exchange",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}",
+       "checks": [
+        "Status code is 200",
+        "pnr is the same as the booked pnr",
+        "One new ticket number per passenger"
+       ],
+       "next": "Next: Retrieve the booking with the same pnr."
+      }
+     },
+     {
+      "nm": "See updated trip",
+      "ep": "Retrieve",
+      "say": "\"Show my booking.\"",
+      "req": "Retrieve",
+      "res": "updated itinerary",
+      "sys": [
+       "Returns the booking with the new flight and the new tickets."
+      ],
+      "qa": [
+       "Only the new flight is listed.",
+       "The new tickets can still be cancelled (voided).",
+       "Nothing is returned without a valid API key."
+      ],
+      "screen": "<h4>My trip</h4><div class=\"card fadeout\"><div class=\"row\"><b class=\"strike\">DXB → MCT</b><span class=\"pill amb\">Replaced</span></div><span class=\"strike\">14 Dec · Economy (N)</span></div><div class=\"card\"><div class=\"row\"><b>DXB → MCT</b><span class=\"pill\">Ticketed</span></div><span>14 Dec · <b class=\"hl\">Business (I)</b> · 2 adults, 1 infant</span><span class=\"muted mono\">Booking ref SAMPLE</span></div>",
+      "pm": {
+       "url": "{{baseUrl}}api/v2/FlightBooking/Retrieve",
+       "body": "{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}",
+       "response": "{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → MCT · 14 Dec · Business (I) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}",
+       "checks": [
+        "Status code is 200",
+        "Only the new flight is listed",
+        "tickets show the new numbers"
+       ],
+       "next": "End of the flow: the traveller sees the changed trip."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "board": {
+  "eyebrow": "What changes, what stays",
+  "title": "The booking before and after the exchange",
+  "nav": "What changes",
+  "lede": "Watch the board flip. It follows the type of change picked in the journey above. The booking reference and the travelling party always stay the same, and every passenger always gets a new ticket number.",
+  "beforeLabel": "BEFORE EXCHANGE",
+  "afterLabel": "AFTER EXCHANGE",
+  "runLabel": "Run the exchange",
+  "resetLabel": "Show the original",
+  "rows": [
+   {
+    "k": "Booking ref",
+    "before": "SAMPLE",
+    "after": "SAMPLE",
+    "badge": "STAYS",
+    "badgeClass": "keep"
+   },
+   {
+    "k": "Passengers",
+    "before": "2 ADT 1 INF",
+    "after": "2 ADT 1 INF",
+    "badge": "WHOLE PARTY",
+    "badgeClass": "keep"
+   },
+   {
+    "k": "Route",
+    "before": "DXB-MCT",
+    "after": "DXB-MCT"
+   },
+   {
+    "k": "Flight date",
+    "before": "14 DEC",
+    "after": "21 DEC"
+   },
+   {
+    "k": "Booking class",
+    "before": "N ECONOMY",
+    "after": "N ECONOMY"
+   },
+   {
+    "k": "Ticket numbers",
+    "before": "0001 0002 0003",
+    "after": "0004 0005 0006",
+    "badge": "NEW",
+    "badgeClass": "chg"
+   }
+  ]
+ },
+ "rules": {
+  "eyebrow": "Agreed rules",
+  "title": "What the feature owner decided on 22 Nov",
+  "lede": "These four decisions are written into the spec (SPEC §2.16).",
+  "cards": [
+   {
+    "anim": "check",
+    "title": "Every ticket is changeable, for now",
+    "text": "The eligibility check always answers \"yes\" for the three suppliers. Checking the booking's real conditions comes later."
+   },
+   {
+    "anim": "party",
+    "title": "The whole party changes together",
+    "text": "No passenger split. The new-flight search must list every passenger, with the same types and counts."
+   },
+   {
+    "anim": "lock",
+    "lock": [
+     "SAMPLE",
+     "ticket •••• 0001",
+     "ticket •••• 0004"
+    ],
+    "title": "Same booking reference",
+    "text": "The traveller keeps their booking reference. Only the ticket numbers and the itinerary change."
+   },
+   {
+    "anim": "pay",
+    "title": "Payment is outside this scope",
+    "text": "How the traveller pays the change amount is not part of this feature's testing. Neither is a separate Re-Issue lookup; Retrieve is used instead."
+   }
+  ]
+ },
+ "price": {
+  "eyebrow": "What the traveller pays",
+  "title": "Build the change amount yourself",
+  "lede": "Switch the fare family and the passenger type to see how the amount is made up. <span class=\"flag\">To be confirmed</span> This is how the API returns the price today; the owner has not yet signed off the pricing contract.",
+  "toggles": [
+   {
+    "id": "fare",
+    "label": "Fare family",
+    "options": [
+     [
+      "comfort",
+      "Economy Comfort"
+     ],
+     [
+      "flex",
+      "Flex"
+     ]
+    ]
+   },
+   {
+    "id": "pax",
+    "label": "Passenger",
+    "options": [
+     [
+      "adt",
+      "Adult"
+     ],
+     [
+      "chd",
+      "Child"
+     ],
+     [
+      "inf",
+      "Infant"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "key": "baseDifference",
+    "label": "Fare difference",
+    "short": "Fare"
+   },
+   {
+    "key": "taxDifference",
+    "label": "Tax difference",
+    "short": "Tax"
+   },
+   {
+    "key": "penalty",
+    "label": "Change penalty",
+    "short": "Penalty"
+   }
+  ],
+  "totalKey": "totalPayable",
+  "totalLabel": "Traveller pays (EGP)",
+  "cases": {
+   "comfort|adt": {
+    "values": [
+     1500,
+     240,
+     2967
+    ],
+    "note": "Economy Comfort adds a 2,967 EGP penalty for each adult or child."
+   },
+   "comfort|chd": {
+    "values": [
+     1130,
+     240,
+     2967
+    ],
+    "note": "Economy Comfort adds a 2,967 EGP penalty for each adult or child."
+   },
+   "comfort|inf": {
+    "values": [
+     150,
+     0,
+     0
+    ],
+    "note": "Infants pay no change penalty on Economy Comfort."
+   },
+   "flex|adt": {
+    "values": [
+     1500,
+     240,
+     0
+    ],
+    "note": "Flex fare families carry no change penalty."
+   },
+   "flex|chd": {
+    "values": [
+     1130,
+     240,
+     0
+    ],
+    "note": "Flex fare families carry no change penalty."
+   },
+   "flex|inf": {
+    "values": [
+     150,
+     0,
+     0
+    ],
+    "note": "Flex fare families carry no change penalty."
+   }
+  },
+  "footnote": "The fare and tax differences are <span class=\"ex\">example</span> numbers. The 2,967 EGP penalty, the zero penalty for infants and the no-penalty Flex families were seen on Oman Air on 24 Nov. Amounts are per passenger; the booking total is that amount times the number of passengers."
+ },
+ "scope": {
+  "eyebrow": "Scope and next steps",
+  "title": "What we cover, what we don't, and what comes next",
+  "labels": {
+   "later": "Later, on your decision"
+  },
+  "in": [
+   "The five-step journey on the V2 API",
+   "Oman Air, Aegean and AJet",
+   "Price breakdown, input checks, security, and the booking before and after",
+   "Every test ticket voided the same day"
+  ],
+  "later": [
+   "Change one passenger's ticket",
+   "Split the party into a new, linked booking",
+   "Discount rule on the change amount"
+  ],
+  "out": [
+   "Payment for the change amount",
+   "Re-Issue lookup screen",
+   "The CORE kick-off",
+   "The V1 API, which has no Re-Issue"
+  ]
+ },
+ "timeline": [
+  {
+   "k": "Today",
+   "b": "Kickoff",
+   "t": "Walk through the flow together.",
+   "now": true
+  },
+  {
+   "k": "Then",
+   "b": "Update the spec",
+   "t": "QA writes the answers into SPEC §2.16."
+  },
+  {
+   "k": "Then",
+   "b": "Align the checks",
+   "t": "Test cases follow the new rules."
+  },
+  {
+   "k": "Then",
+   "b": "Add AJet",
+   "t": "The third supplier joins the flow."
+  },
+  {
+   "k": "Finally",
+   "b": "Sign-off",
+   "t": "All three suppliers through the full journey."
+  }
+ ]
+}

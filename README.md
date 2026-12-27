@@ -13,19 +13,168 @@ This repo is where that API's behavior is documented, tested, and reported on. I
   — so the whole QA cycle (analyze → generate → execute → report → file bugs → update the spec)
   can be run consistently, by a person or by an AI agent, without re-deriving request shapes each time.
 
+## Getting started from scratch
+
+This walks a brand-new team member through everything needed to go from "just cloned the repo" to
+"ran a real test cycle against staging." Follow it top to bottom the first time; after that you'll
+only need the [daily workflow](#running-a-test-cycle) below.
+
+### 1. Prerequisites
+
+Install these before doing anything else:
+
+| Tool | Why you need it | Check it's installed |
+|---|---|---|
+| **Git** | to clone this repo | `git --version` |
+| **Node.js 18+** | Claude Code CLI is an npm package | `node --version` |
+| **Claude Code CLI** | runs the skills that drive the whole QA cycle | `claude --version` (install with `npm install -g @anthropic-ai/claude-code` if missing) |
+| **PowerShell 5.1+** (Windows-native, already present) or **PowerShell 7+ (`pwsh`)** | the execution harness (`NDC_Integration/Harness/*.ps1`) and the launcher script are PowerShell | `$PSVersionTable.PSVersion` |
+| **Postman** (desktop app) | to browse/import the collections and inspect requests by hand, and useful for one-off manual exploration outside of Claude Code | any recent version |
+
+You'll also need a Claude Code login/API access configured (`claude` will prompt you to
+authenticate on first run if it isn't).
+
+### 2. Clone the repo
+
+```powershell
+git clone https://github.com/MostafaEbrahimMostafa/Agentic_NDC_Integration_Manual_Testing.git "NDC Manual Testing"
+cd "NDC Manual Testing"
+```
+
+### 3. Import the Postman collections (optional but recommended)
+
+The Postman collections are the actual request source the automated skills replay, but importing
+them into the Postman app lets you poke around by hand first:
+
+1. Open Postman → **Import** → select the whole `Postman_Collection/` folder (or the two
+   collection JSON files under `Collection_V1/` and `Collection_V2/`, plus the environment file).
+2. Import `Postman_Collection/Environment/STAG_ENV.postman_environment.json` as an environment and
+   select it in the top-right environment dropdown.
+3. Confirm the environment's variables look right (defaults shipped in the repo):
+   - `baseUrl` → `https://ndc-integration-stg-ne-3.azurewebsites.net/`
+   - `Supplier_Name` → `TravelportNdc`
+   - `Credentials_Selector` → `UAE`
+   - `x_api_key` → empty in the repo. Put the staging key in its **Current value** (ask the team
+     lead; it is not in git). The collections send it as `{{x_api_key}}`.
+
+   For the harness and skills, also copy `.env.example` (repo root) to `.env` and set
+   `NDC_API_KEY=`. `.env` is git-ignored; never commit it.
+4. Send any request in the `Collection_V1` or `Collection_V2` folder to confirm you get a `200`
+   back — this proves your network/VPN access to staging is working before you involve Claude Code.
+
+If you only ever plan to run tests through Claude Code (step 5 onward), you can skip the Postman
+desktop import — the skills read the same collection/environment JSON files directly from disk.
+
+### 4. Open the repo in Claude Code
+
+From the repo root:
+
+```powershell
+claude
+```
+
+Claude Code auto-discovers the skills under `.claude/Skills/` — you don't need to install or
+register anything. Confirm they're visible by typing `/` in the Claude Code prompt; you should see
+`Analyze_User_Story`, `Generate_Test_Cases`, `Execute_Test_cases`, `Generate_QA_Report`,
+`Generate_Bug_Report`, `Update_Spec_From_Findings`, `Validate_TestData_Search`, `Retest_Issues`, and
+`Optimize_Prompt` in the list. `Optimize_Prompt` is optional: it turns a vague request into a complete
+prompt (and asks for anything missing) before you run one of the other skills.
+
+### 5. Read the source of truth once
+
+Before generating or running anything, skim:
+
+- `NDC_Integration/SPEC.md` — the API contract everything else is validated against.
+- `NDC_Integration/Harness/README.md` — how the execution harness works and what's already known
+  about the staging environment (which suppliers actually return offers, known collection defects).
+
+You don't need to memorize these — the skills read them automatically — but understanding what
+`SPEC.md` covers (§2 endpoints, §4 suppliers, §5 flows, §6 validation rules) makes the skills'
+output much easier to sanity-check.
+
+## Running a test cycle
+
+Drive the workflow with the prompt templates, typed straight into Claude Code. Postman access goes
+through the Postman MCP server configured in `.mcp.json` (key from the `POSTMAN_API_KEY` environment
+variable; check it is connected with `/mcp`).
+
+### Prompt templates (full control over each stage)
+
+Each skill has a fill-in-the-blanks template under `NDC_Integration/Prompts/`. A full cycle, in
+order:
+
+**1. Analyze a user story** (only if you're starting from a PRD/user-story doc, e.g.
+`NDC_Integration/Resources/SeatMap_UserStory.md`):
+
+```
+Use Analyze_User_Story on NDC_Integration/Resources/SeatMap_UserStory.md
+```
+
+Answer any clarifying questions it asks — it will not guess. It hands back a "Testable Scope" you
+feed straight into step 2.
+
+**2. Generate test cases** for an endpoint, flow range, or supplier:
+
+```
+Use Generate_Test_Cases to write test cases for the FareConfirm endpoint (SPEC.md §2), covering
+positive, negative, boundary, and security categories, for supplier TravelportNdc.
+```
+
+This appends CSV rows to the matching file under `NDC_Integration/TestCases/` (e.g.
+`TestCases_V2.csv`), following the house naming convention.
+
+**3. Execute the test cases** against staging (copy from
+`NDC_Integration/Prompts/Execute_Test_Cases_Prompt_Template.md` and fill in the brackets), e.g.:
+
+```
+Use Execute_Test_cases to run:
+- Scope: NDC_Integration/TestCases/_Generic/TestCases_V2.csv
+- Environment: staging (default)
+- Supplier: TravelportNdc
+- Credentials Selector: UAE
+
+Execute the whole scope, in order, start to finish. Report live, one test case at a time, with a
+running pass/fail/blocked total after each.
+```
+
+This automatically triggers **Generate_QA_Report** (live Markdown/JSONL persistence under
+`NDC_Integration/Artifacts/Logs/`, then a final HTML render) and, for any confirmed defects,
+**Generate_Bug_Report** — no separate ask needed for either.
+
+**4. Reconcile the spec**, if the run confirmed anything that was `UNKNOWN` in `SPEC.md`:
+
+```
+Use Update_Spec_From_Findings to reconcile SPEC.md with the last run.
+```
+
+It always shows the exact diff and waits for your confirmation before touching `SPEC.md`.
+
+**5. (Housekeeping)** — `Validate_TestData_Search` is unavailable since 2026-11-22: the
+`NDC_Integration/TestData/` fixtures were removed.
+
+### What you'll get out of a run
+
+- `NDC_Integration/Artifacts/Logs/<timestamp>_<scope>.md` and `.jsonl` — live results as the run
+  happens.
+- `NDC_Integration/Artifacts/Logs/<timestamp>_<scope>.html` — a shareable report once the run ends.
+- `NDC_Integration/Artifacts/BugReports/<timestamp>_<scope>/` — one Markdown bug report per
+  confirmed defect.
+
+Open any existing `.html` file under `NDC_Integration/Artifacts/Logs/` first to see what a
+completed run looks like before running your own.
+
 ## Folder guide
 
 ```
 NDC Manual Testing/
 ├── NDC_Integration/          # Everything QA: spec, test cases, results, resources
 │   ├── SPEC.md                   # Source of truth: endpoints, flows, suppliers, validation rules
-│   ├── NDC_PRD.md                 # PRD for the companion Java/TestNG automation framework
-│   ├── TestCases/                 # Generated manual test cases (CSV + HTML), V1/V2/SeatMap/Generic
-│   ├── TestData/                  # JSON fixtures (search criteria, passengers) used when executing tests
-│   ├── Resources/                 # Supporting docs: supplier routes, sample requests/responses, user stories
+│   ├── Docs/                      # NDC_PRD.md (companion Java/TestNG framework PRD), framework enhancement plan
+│   ├── KB/                        # Knowledge base: business, per-supplier facts, technical, decisions
+│   ├── TestCases/                 # Test-case CSVs by feature: _Generic, Availability, Regression, Void, SeatMap, ...
 │   ├── Prompts/                   # Prompt templates, one per skill, for driving the QA cycle
-│   ├── Harness/                   # PowerShell harness (HTTP calls, ID chaining, logging, HTML reports)
-│   └── Artifacts/                 # Output of test runs: logs (.md/.html/.jsonl), bug reports, search sweeps
+│   ├── Harness/                   # _shared (Node V2 client), V1 (PowerShell), Availability engine, AirArabiaPlus, Retest
+│   └── Artifacts/                 # Logs, BugReports, Retest outputs; Registry/ (Bug Registry); Analysis/ (user-story analyses, trackers)
 ├── Postman_Collection/        # The actual Postman collections/environment used to call the API
 │   ├── Collection_V1/
 │   ├── Collection_V2/
@@ -46,7 +195,8 @@ each can also be used standalone:
 | 4 | **Generate_QA_Report** | Persists execution results in real time as Markdown/JSONL, then renders a shareable HTML report once the run finishes. |
 | 5 | **Generate_Bug_Report** | Turns each confirmed defect from an execution run into a submittable Markdown bug report using the house template. |
 | 6 | **Update_Spec_From_Findings** | Reconciles `SPEC.md` with facts confirmed live during execution — always shows a diff and asks for confirmation before editing. |
-| — | **Validate_TestData_Search** | Housekeeping: checks that every fixture in `TestData/` still returns live flights, and repairs the ones that don't. |
+| — | **Validate_TestData_Search** | **Unavailable since 2026-11-22** (no `TestData/` fixtures). Was: checks that every fixture still returns live flights and repairs the ones that don't. |
+| — | **Retest_Issues** | RC regression: re-tests a bug list (Global/ADO/run IDs or a bug sheet) from the Bug Registry (`Artifacts/Registry/Bug_Registry.csv`) using approved repro recipes and one generic runner; verdict per bug (Fixed / Still reproduces / Blocked / Behaviour changed) plus neighbour flows. |
 
 **Golden rule across all skills:** nothing gets guessed. If a fact isn't confirmed by the spec or
 a live call, it's labeled `UNKNOWN` (or `INFERRED` when reasonably deduced) rather than assumed.
@@ -67,9 +217,13 @@ a live call, it's labeled `UNKNOWN` (or `INFERRED` when reasonably deduced) rath
 
 ## Where to start
 
+- New to the project? Follow [Getting started from scratch](#getting-started-from-scratch) top to
+  bottom, then read `NDC_Integration/KB/00_Start_Here.md` (the project Knowledge Base: domain,
+  supplier facts, environments, lessons learned) and run your first smoke test from there.
 - To understand the API itself: read `NDC_Integration/SPEC.md`.
-- To understand the QA automation this project builds on top of: read `NDC_Integration/NDC_PRD.md`.
-- To run a test cycle: start with the `Generate_Test_Cases` or `Execute_Test_cases` skill (see
-  `NDC_Integration/Prompts/` for ready-to-use prompt templates).
+- To understand the QA automation this project builds on top of: read `NDC_Integration/Docs/NDC_PRD.md`.
+- To run a test cycle: see [Running a test cycle](#running-a-test-cycle), or jump straight to the
+  `Generate_Test_Cases` or `Execute_Test_cases` skill (see `NDC_Integration/Prompts/` for
+  ready-to-use prompt templates).
 - To see what a completed run looks like: open any `.html` file under
   `NDC_Integration/Artifacts/Logs/`.

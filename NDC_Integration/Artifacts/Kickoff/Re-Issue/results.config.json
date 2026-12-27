@@ -1,0 +1,54 @@
+{
+ "feature": "Re-Issue",
+ "bugTracker": "Azure DevOps",
+ "casesDir": "NDC_Integration/TestCases/Reissue",
+ "casesLabel": "TestCases/Reissue",
+ "excludeDirs": ["Pending_TestCases"],
+ "categoryOrder": ["Positive", "Negative", "Boundary", "Validation", "Business_Rule", "Security", "Integration", "Regression", "Price"],
+ "categoryDescriptions": {
+  "Positive": "Happy path end to end",
+  "Negative": "Wrong bookings, used offers, supplier errors",
+  "Boundary": "Dates, passenger counts, limits",
+  "Validation": "Bad or missing input",
+  "Business_Rule": "Owner rules, fare families",
+  "Security": "API key and data exposure",
+  "Integration": "Steps hand data to each other",
+  "Regression": "Existing booking features",
+  "Price": "Change amount and breakdown"
+ },
+ "steps": ["Eligibility", "Reshop", "Reprice", "Exchange", "Retrieve"],
+ "extraEndpoints": ["Book"],
+ "generalEndpoint": "Re-Issue (general)",
+ "chips": [["Host", "supplier-integration-uat"], ["Selector", "EGY"], ["API", "V2"]],
+ "criticalMeaning": "These charge the traveller the wrong amount, offer or issue the wrong flight, expose booking data, or stop the change from completing.",
+ "severityRule": "Critical = the traveller is charged the wrong amount, is offered or issued the wrong flight, booking data is exposed, or the change cannot be completed. Major = the response is wrong or incomplete but the change still works. Minor = error wording, missing fields or input checks.",
+ "severityFile": "severity.json",
+ "criticalDetailsFile": "critical-details.json",
+ "suppliers": [
+  {
+   "code": "OmanAirV17",
+   "name": "Oman Air",
+   "runLabel": "23-24 Nov 2026, 6 category runs (Postman MCP)",
+   "logs": [
+    "NDC_Integration/Artifacts/Logs/20261123-100445_OmanAirV17-EGY-Reissue-Positive-PM-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261123-103547_OmanAirV17-EGY-Reissue-Boundary-PM-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261123-110611_OmanAirV17-EGY-Reissue-Business_Rule-PM-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261123-114001_OmanAirV17-EGY-Reissue-Int_Val_Neg-PM-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261123-123638_OmanAirV17-EGY-Reissue-Sec_Reg-PM-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261124-082738_OmanAirV17-EGY-Reissue-Price-PM-supplier-integration-uat.jsonl"
+   ],
+   "bugSheet": "Resources/Re-Issue_Feature/BugsReports/OmainAirV17_BugReport.xlsx"
+  },
+  {
+   "code": "AegeanV21",
+   "name": "Aegean",
+   "runLabel": "25-26 Nov 2026, full suite in 3 rounds",
+   "logs": [
+    "NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-Round2-supplier-integration-uat.jsonl",
+    "NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-Round3-supplier-integration-uat.jsonl"
+   ],
+   "bugSheet": "Resources/Re-Issue_Feature/BugsReports/AgeanV21_BugsReprt.xlsx"
+  }
+ ]
+}

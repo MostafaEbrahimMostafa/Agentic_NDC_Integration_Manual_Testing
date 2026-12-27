@@ -1,6 +1,8 @@
 ---
 name: validate-testdata-search
 description: >-
+  UNAVAILABLE since 2026-11-22: NDC_Integration/TestData/ was removed, so there are no fixtures to
+  check. Do not use this skill until new fixtures are added; tell the user it is unavailable.
   Validates that every test-data fixture in NDC_Integration/TestData/ can still find live flights,
   by running each file's searchCriteria + passengers through the V2 Search endpoint
   ({baseUrl}api/V2/FlightSearch/Search) for a given supplier + credentialsSelector, and reports
@@ -16,6 +18,10 @@ description: >-
 
 # Validate TestData Search Criteria (V2 Search)
 
+> **UNAVAILABLE since 2026-11-22: `NDC_Integration/TestData/` was removed, so there are no fixtures
+> to check.** If asked to run it, say so and stop. Re-enable it by adding fixtures under
+> `NDC_Integration/TestData/` and removing this note and the one in the description.
+
 Test-data fixtures rot. A route the supplier dropped, a fare family that sold out, a date that drifted
 too close — any of these turns a fixture into a flow that dies at hop 1, and the failure looks like an
 API defect when it is really stale test data. This skill separates those two things: it proves each
@@ -24,6 +30,17 @@ fixture is still searchable, and where one isn't, it repairs the fixture rather 
 **Search is the only endpoint this skill ever calls.** No booking, holding, voiding, or cancelling —
 so unlike `execute-test-cases`, it is safe to point at any environment without an authorization
 check. That property is the whole reason this skill is separate; do not extend it past Search.
+
+**AI guardrails** ([`../_shared/AI_Guardrails.md`](../_shared/AI_Guardrails.md)): PASS/FAIL comes
+from the script's rule (HTTP 200 + non-empty `offers[]`), never from reading responses. One empty
+result is re-checked before FAIL (CLAUDE.md rule 10, KB L-06). An empty sweep is an environment or
+data finding (Blocked), never a product defect, unless the pattern in KB L-06 holds and the user
+agrees.
+
+**Output contract** ([`../_shared/Output_Contracts.md`](../_shared/Output_Contracts.md)): the sweep
+report states the PASS / FAIL / repaired counts first (O-1), copied from the script's output, never
+re-counted (O-2). Rewritten fixtures keep their key order so git diffs show only the changed
+criteria (O-4).
 
 ## Inputs
 

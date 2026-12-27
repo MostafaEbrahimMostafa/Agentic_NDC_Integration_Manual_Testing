@@ -1,0 +1,1405 @@
+<title>Re-Issue Kickoff Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: boarding-pass + departure-board motif. One reading column; each section is one animated scene. */
+:root{
+  --bg:#F2F5F6; --surface:#FFFFFF; --ink:#12232B; --muted:#56676F; --line:#D6DFE2;
+  --accent:#0B6F80; --accent-2:#5FA9B5; --accent-soft:#DCEFF2; --amber:#B8650F; --amber-soft:#FBEAD2;
+  --board:#14262D; --board-ink:#F4D98B; --board-line:#0A171C; --good:#0B8A26; --crit:#C93435;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1417; --surface:#132026; --ink:#E4EDEF; --muted:#93A6AD; --line:#26373D;
+  --accent:#55C3D4; --accent-2:#2F7F8C; --accent-soft:#123740; --amber:#F2A64C; --amber-soft:#3B2A15;
+  --board:#081014; --board-ink:#F4D98B; --board-line:#000; --good:#3FC75A; --crit:#F0605F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1417; --surface:#132026; --ink:#E4EDEF; --muted:#93A6AD; --line:#26373D;
+  --accent:#55C3D4; --accent-2:#2F7F8C; --accent-soft:#123740; --amber:#F2A64C; --amber-soft:#3B2A15;
+  --board:#081014; --board-ink:#F4D98B; --board-line:#000; --good:#3FC75A; --crit:#F0605F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1060px;margin:0 auto;padding-block:0 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.lede{max-width:62ch;color:var(--muted);font-size:1.06rem}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.ex{display:inline-block;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.flag{display:inline-block;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;border-radius:4px;background:var(--amber-soft);color:var(--amber);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 16px;font-size:.88rem;font-weight:500;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+nav.top ul{list-style:none;margin:0 auto;padding:0;max-width:1060px;display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.86rem}
+nav.top a{text-decoration:none;color:var(--muted);font-weight:500;position:relative}
+nav.top a::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:2px;background:var(--accent);transition:right .25s}
+nav.top a:hover{color:var(--ink)} nav.top a:hover::after,nav.top a.on::after{right:0}
+nav.top a.on{color:var(--ink)}
+
+section{padding-block:60px 8px;display:grid;gap:22px}
+.sec-head{display:grid;gap:8px}
+
+/* reveal: visible at rest, animated when scrolled in */
+@media (prefers-reduced-motion:no-preference){ .rv.in{animation:rise .7s cubic-bezier(.2,.7,.2,1) both} }
+@keyframes rise{from{opacity:.15;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-block:48px 8px;position:relative}
+.hero > *{min-width:0}
+.sky{position:absolute;inset:0 -40px auto;height:100%;pointer-events:none;overflow:hidden;z-index:-1}
+.cloud{position:absolute;height:14px;border-radius:999px;background:var(--accent-soft);opacity:.9}
+@media (prefers-reduced-motion:no-preference){ .cloud{animation:drift linear infinite} }
+@keyframes drift{from{transform:translateX(110vw)}to{transform:translateX(-30vw)}}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:.8rem;color:var(--muted)}
+.chip b{color:var(--ink);font-weight:600}
+.h1-line{display:block}
+@media (prefers-reduced-motion:no-preference){
+  .h1-line{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+  .h1-line:nth-child(2){animation-delay:.12s}
+  .hero .lede{animation:rise .8s .25s both} .hero .meta{animation:rise .8s .38s both}
+}
+
+.tickets{position:relative;height:300px}
+.ticket{position:absolute;left:0;right:0;margin:auto;width:min(100%,380px);background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  display:grid;grid-template-columns:1fr 92px;box-shadow:0 14px 34px -20px rgba(10,40,50,.5);overflow:hidden}
+.ticket .main{padding:16px 18px;display:grid;gap:8px;min-width:0}
+.ticket .stub{border-left:2px dashed var(--line);padding:16px 10px;display:grid;align-content:space-between;justify-items:center;text-align:center;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.route{font-family:var(--f-display);font-size:1.6rem;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.route svg{width:22px;height:22px;fill:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.78rem;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--f-mono);font-weight:500}
+.same{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:0 5px}
+.t-old{top:0;transform:translateX(-14px) rotate(-3deg)}
+.t-new{top:118px;transform:translateX(14px) rotate(2deg);border-color:var(--amber)}
+.t-new .tag{color:var(--amber)}
+.tag{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stamp{position:absolute;top:22px;right:calc(50% - 150px);border:2px solid var(--crit);color:var(--crit);font-family:var(--f-mono);font-weight:600;
+  font-size:.75rem;letter-spacing:.14em;padding:2px 8px;border-radius:4px;transform:rotate(-12deg);background:var(--surface)}
+.illus{position:absolute;bottom:-4px;left:0;right:0;font-size:.72rem;color:var(--muted);text-align:center}
+.shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--amber) 22%,transparent) 50%,transparent 60%);transform:translateX(-100%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .t-old{animation:oldT 8s ease-in-out infinite}
+  .t-new{animation:newT 8s ease-in-out infinite}
+  .stamp{animation:stamp 8s ease-in-out infinite}
+  .t-new .shine{animation:shine 8s ease-in-out infinite}
+}
+@keyframes oldT{0%,12%{transform:translateX(-14px) rotate(-3deg);opacity:1}40%,100%{transform:translateX(-24px) rotate(-5deg);opacity:.6}}
+@keyframes newT{0%,30%{transform:translate(90px,40px) rotate(9deg);opacity:0}52%,100%{transform:translateX(14px) rotate(2deg);opacity:1}}
+@keyframes stamp{0%,18%{transform:rotate(-12deg) scale(2.4);opacity:0}26%{transform:rotate(-12deg) scale(.92);opacity:1}30%,100%{transform:rotate(-12deg) scale(1);opacity:1}}
+@keyframes shine{0%,55%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+
+.summary{display:grid;grid-template-columns:repeat(var(--smn,4),1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:28px}
+.summary div{background:var(--surface);padding:14px 16px;display:grid;gap:2px;min-width:0}
+.summary .n{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.summary .l{font-size:.84rem;color:var(--muted)}
+
+/* ---------- journey ---------- */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:22px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.progress{flex:1 1 120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;min-width:80px}
+.progress i{display:block;height:100%;width:0;background:var(--amber)}
+.progress i.run{animation:prog var(--dur,4.2s) linear forwards}
+@keyframes prog{to{width:100%}}
+.track{position:relative;padding-top:36px}
+.track .line{position:absolute;top:52px;left:10%;right:10%;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.track .done{position:absolute;top:52px;left:10%;height:2px;background:var(--accent);width:0;transition:width 1s ease}
+.plane{position:absolute;top:2px;left:10%;width:30px;height:30px;transform:translateX(-50%);transition:left 1s cubic-bezier(.5,.1,.3,1)}
+.plane svg{width:100%;height:100%;fill:var(--accent);transform:rotate(90deg)}
+.plane::after{content:"";position:absolute;right:100%;top:50%;width:46px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--accent-2));opacity:0;transition:opacity .3s}
+.plane.moving::after{opacity:1}
+@media (prefers-reduced-motion:no-preference){ .plane{animation:bob 2.4s ease-in-out infinite} }
+@keyframes bob{50%{margin-top:-4px}}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--sn,5),1fr);gap:8px;position:relative}
+.stage{display:grid;justify-items:center;gap:8px;text-align:center;background:none;border:0;color:var(--ink);padding:0 2px;width:100%}
+.stage .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;
+  font-family:var(--f-mono);font-size:.8rem;color:var(--muted);transition:all .4s;position:relative}
+.stage .nm{font-weight:600;font-size:.92rem;line-height:1.25}
+.stage .ep{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.stage.passed .dot{border-color:var(--accent);color:var(--accent)}
+.stage.active .dot{background:var(--accent);border-color:var(--accent);color:var(--surface);transform:scale(1.14)}
+@media (prefers-reduced-motion:no-preference){
+  .stage.active .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);animation:ring 1.6s ease-out infinite}
+}
+@keyframes ring{from{opacity:.8;transform:scale(.85)}to{opacity:0;transform:scale(1.5)}}
+
+.scene{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
+.scene > *{min-width:0}
+/* phone */
+.phone{width:250px;max-width:100%;margin:0 auto;border:2px solid var(--ink);border-radius:30px;padding:10px;background:var(--ink);box-shadow:0 20px 40px -24px rgba(10,40,50,.6)}
+.screen{background:var(--bg);border-radius:22px;height:430px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;position:relative}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:.66rem;font-family:var(--f-mono);color:var(--muted)}
+.notch{width:70px;height:16px;background:var(--ink);border-radius:0 0 10px 10px;position:absolute;left:50%;top:0;transform:translateX(-50%)}
+.sc{padding:8px 14px 14px;display:grid;align-content:start;gap:10px;font-size:.82rem}
+.sc h4{margin:0;font-family:var(--f-display);font-size:1rem}
+.sc .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:4px}
+.sc .row{display:flex;justify-content:space-between;gap:8px}
+.sc .big{font-family:var(--f-display);font-weight:700;font-size:1.25rem}
+.sc .cta{background:var(--accent);color:var(--surface);border-radius:9px;padding:9px;text-align:center;font-weight:600;position:relative;overflow:hidden}
+.sc .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:600;background:var(--accent-soft);color:var(--accent);justify-self:start}
+.sc .pill.amb{background:var(--amber-soft);color:var(--amber)}
+.sc .opt{display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.sc .opt.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sc .opt b{font-weight:600} .sc .opt small{color:var(--muted);font-size:.7rem}
+.dates{display:flex;gap:6px;overflow:hidden}
+.dates span{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-family:var(--f-mono);font-size:.7rem;background:var(--surface)}
+.dates span.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--accent)}
+.strike{text-decoration:line-through;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .sc > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+  .sc > :nth-child(2){animation-delay:.12s}.sc > :nth-child(3){animation-delay:.24s}.sc > :nth-child(4){animation-delay:.36s}
+  .sc > :nth-child(5){animation-delay:.48s}.sc > :nth-child(6){animation-delay:.6s}
+  .sc .tap::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:rgba(255,255,255,.65);animation:tap 1.8s .9s ease-out infinite}
+  .sc .bar i{animation:fill 2.2s .4s cubic-bezier(.4,.1,.2,1) both}
+  .sc .late{animation-delay:2.4s !important}
+  .sc .dates{animation:none}
+  .sc .dates span{animation:rise .4s both}
+  .sc .dates span:nth-child(2){animation-delay:.08s}.sc .dates span:nth-child(3){animation-delay:.16s}.sc .dates span:nth-child(4){animation-delay:.24s}
+  .sc .fadeout{animation:fadeout 1.4s 1s both}
+}
+@keyframes tap{0%{transform:scale(.2);opacity:.9}70%,100%{transform:scale(5);opacity:0}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes fadeout{to{opacity:.35}}
+
+/* lanes */
+.right{display:grid;gap:16px}
+.lanes{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:grid;gap:12px}
+.nodes{display:flex;justify-content:space-between;gap:8px}
+.node{display:grid;justify-items:center;gap:4px;text-align:center;font-size:.76rem;color:var(--muted);width:92px}
+.node .nb{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;transition:border-color .3s,box-shadow .3s}
+.node .nb svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.node b{color:var(--ink);font-weight:600;font-size:.8rem}
+.wire{position:relative;height:56px;margin:0 46px}
+.wire::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--line)}
+.pkt{position:absolute;top:2px;left:0;white-space:nowrap;font-family:var(--f-mono);font-size:.7rem;font-weight:500;padding:3px 9px;border-radius:999px;
+  background:var(--accent);color:var(--surface);box-shadow:0 4px 12px -4px rgba(10,60,70,.5)}
+.pkt.res{top:30px;background:var(--amber);color:var(--surface);left:100%;transform:translateX(-100%)}
+@media (prefers-reduced-motion:no-preference){
+  .lanes.go .pkt.req{animation:fwd 1.6s cubic-bezier(.45,.05,.3,1) both}
+  .lanes.go .pkt.res{animation:back 1.6s 1.7s cubic-bezier(.45,.05,.3,1) both}
+  .lanes.go .node.api .nb{animation:glow 1s .55s ease both, glow 1s 2.15s ease both}
+  .lanes.go .node.air .nb{animation:glow 1s 1.25s ease both}
+  .lanes.go .node.app .nb{animation:glow 1s 3.1s ease both}
+}
+@keyframes fwd{0%{left:0;transform:translateX(0);opacity:0}8%{opacity:1}100%{left:100%;transform:translateX(-100%)}}
+@keyframes back{0%{left:100%;transform:translateX(-100%);opacity:0}8%{opacity:1}100%{left:0;transform:translateX(0)}}
+@keyframes glow{40%{border-color:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}}
+.facts3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.facts3 > div{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0}
+.facts3 h3{font-family:var(--f-mono);font-size:.74rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.facts3 ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem}
+.say{font-family:var(--f-display);font-size:1.25rem;font-weight:600}
+@media (prefers-reduced-motion:no-preference){ .swap > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) both} .swap > :nth-child(2){animation-delay:.1s} .swap > :nth-child(3){animation-delay:.2s} }
+
+/* ---------- postman-style panel ---------- */
+.pm{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.pm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.pm-top .t{font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.pm-top .dots{display:inline-flex;gap:5px}.pm-top .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.pm-body{display:grid;grid-template-columns:180px 1fr}
+.pm-side{border-right:1px solid var(--line);padding:10px 8px;display:grid;align-content:start;gap:4px;font-size:.82rem}
+.pm-folder{display:flex;align-items:center;gap:6px;color:var(--muted);padding:2px 6px;font-weight:500}
+.pm-folder svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.pm-side button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink);text-align:left;padding:5px 8px 5px 18px;border-radius:6px;font-size:.82rem;transition:background .2s}
+.pm-side button:hover{background:var(--bg)}
+.pm-side button.on{background:var(--accent-soft);font-weight:600}
+.m{font-family:var(--f-mono);font-size:.62rem;font-weight:600;color:var(--amber);letter-spacing:.02em}
+.pm-main{display:grid;grid-template-columns:1fr 1fr;min-width:0}
+.pm-url{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);min-width:0}
+.pm-url .box{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);min-width:0;overflow:hidden}
+.pm-url .box .m{font-size:.75rem}
+.pm-urltext{font-family:var(--f-mono);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pm-urltext .var{color:var(--amber)}
+.caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-2px;margin-left:1px}
+@media (prefers-reduced-motion:no-preference){ .caret{animation:blink 1s steps(1) infinite} }
+.pm-send{border:0;border-radius:8px;background:var(--accent);color:var(--surface);font-weight:600;padding:7px 18px;font-size:.86rem;transition:transform .12s,filter .2s;position:relative;overflow:hidden}
+.pm-send.press{transform:scale(.92);filter:brightness(1.15)}
+.pm-send.press::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.6);animation:tap .7s ease-out}
+.pm-pane{display:grid;align-content:start;gap:8px;padding:10px 12px 14px;min-width:0}
+.pm-pane + .pm-pane{border-left:1px solid var(--line)}
+.pm-tabs{display:flex;gap:14px;font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pm-tabs span{padding:4px 0 6px;border-bottom:2px solid transparent}
+.pm-tabs span.on{color:var(--ink);border-bottom-color:var(--amber);font-weight:600}
+.pm-hdrs{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-family:var(--f-mono);font-size:.72rem}
+.pm-hdrs span:nth-child(odd){color:var(--muted)} .pm-hdrs .var{color:var(--amber)}
+.pm-code{margin:0;font-family:var(--f-mono);font-size:.74rem;line-height:1.55;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  min-height:250px;max-height:320px;overflow:auto;white-space:pre;color:var(--ink);position:relative}
+.pm-code .k{color:var(--accent)} .pm-code .s{color:var(--good)} .pm-code .n{color:var(--amber)} .pm-code .b{color:var(--crit)}
+.pm-code .var{color:var(--amber);background:var(--amber-soft);border-radius:3px}
+.pm-code .c{color:var(--muted);font-style:italic}
+.pm-code .ln{display:block}
+@media (prefers-reduced-motion:no-preference){ .pm-code .ln.new{animation:lnin .35s ease both} }
+@keyframes lnin{from{opacity:0;transform:translateX(-6px);background:var(--accent-soft)}to{opacity:1;transform:none;background:transparent}}
+.pm-resbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);min-height:26px}
+.pm-status{font-family:var(--f-mono);font-weight:600;color:var(--good)}
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;position:absolute;inset:0;justify-content:center}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){ .spin{animation:spin .8s linear infinite} }
+@keyframes spin{to{transform:rotate(360deg)}}
+.pm-checks{display:grid;gap:5px;font-size:.8rem}
+.pm-checks .h{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ck{display:flex;align-items:center;gap:8px}
+.ck svg{width:14px;height:14px;flex:0 0 auto;stroke:var(--good);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){ .ck{animation:rise .4s ease both} }
+.handoff{font-size:.8rem;border:1px dashed var(--accent);border-radius:8px;padding:6px 10px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.handoff svg{width:16px;height:16px;flex:0 0 auto;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){ .pm-body{grid-template-columns:1fr} .pm-side{display:none} }
+@media (max-width:680px){ .pm-main{grid-template-columns:1fr} .pm-pane + .pm-pane{border-left:0;border-top:1px solid var(--line)} .pm-code{min-height:0} }
+
+/* ---------- board ---------- */
+.boardwrap{background:var(--board);border-radius:16px;padding:20px;display:grid;gap:14px;color:var(--board-ink);box-shadow:inset 0 0 0 1px var(--board-line)}
+.bhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.bhead .lbl{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.bstate{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.1em;padding:3px 10px;border-radius:4px;border:1px solid var(--board-ink)}
+.brow{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;border-top:1px solid color-mix(in srgb,var(--board-ink) 18%,transparent);padding-top:10px}
+.brow .k{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.tiles{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.tiles i{font-style:normal;font-family:var(--f-mono);font-weight:600;font-size:1.05rem;width:1.45em;height:1.8em;display:grid;place-items:center;border-radius:3px;
+  background:linear-gradient(180deg,#22383F 0 49%,#0E1C21 49% 51%,#1B3036 51% 100%);color:var(--board-ink)}
+.tiles i.sp{background:transparent;width:.6em}
+.badge{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge.keep{background:#1E4A3A;color:#9FE3B8}
+.badge.chg{background:#4A3416;color:#F7C77A}
+@media (prefers-reduced-motion:no-preference){ .badge.pulse{animation:pulse 1.2s ease 2} }
+@keyframes pulse{50%{transform:scale(1.15)}}
+.bctrl .btn{background:transparent;color:var(--board-ink);border-color:color-mix(in srgb,var(--board-ink) 50%,transparent)}
+.bctrl{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- rules ---------- */
+.cards{display:grid;grid-template-columns:repeat(var(--rc,4),1fr);gap:14px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start;min-width:0;transition:transform .25s,box-shadow .25s}
+.rcard:hover{transform:translateY(-4px);box-shadow:0 14px 28px -20px rgba(10,40,50,.55)}
+.rcard p{font-size:.92rem;color:var(--muted)}
+.anim{height:74px;border-radius:8px;background:var(--bg);position:relative;overflow:hidden;display:grid;place-items:center}
+.src{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+/* check draw */
+.chk svg{width:46px;height:46px;stroke:var(--good);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chk circle{stroke:var(--line)}
+.chk path{stroke-dasharray:40;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){ .chk path{animation:draw 2.6s ease-in-out infinite} }
+@keyframes draw{0%{stroke-dashoffset:40}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-40}}
+/* party */
+.party{display:flex;gap:6px;align-items:flex-end;position:absolute;left:12px;bottom:18px}
+.party i{display:block;width:14px;border-radius:7px 7px 3px 3px;background:var(--accent)}
+.party i:nth-child(1){height:30px}.party i:nth-child(2){height:26px;background:var(--accent-2)}.party i:nth-child(3){height:14px;width:11px;background:var(--amber)}
+.ground{position:absolute;left:10px;right:10px;bottom:16px;border-top:2px dashed var(--line)}
+@media (prefers-reduced-motion:no-preference){ .party{animation:walk 4s ease-in-out infinite alternate} .party i{animation:hop .5s ease-in-out infinite alternate} .party i:nth-child(2){animation-delay:.15s}.party i:nth-child(3){animation-delay:.3s} }
+@keyframes walk{from{left:12px}to{left:calc(100% - 70px)}}
+@keyframes hop{to{transform:translateY(-3px)}}
+/* lock ref */
+.lockref{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-weight:600}
+.lockref svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2}
+.roll{height:1.5em;overflow:hidden;font-size:.82rem;color:var(--muted)}
+.roll span{display:block;line-height:1.5em}
+@media (prefers-reduced-motion:no-preference){ .roll div{animation:roll 4s steps(1) infinite} }
+@keyframes roll{0%{transform:translateY(0)}50%{transform:translateY(-1.5em)}}
+/* payment */
+.pay svg{width:52px;height:40px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+.pay .slash{stroke:var(--crit);stroke-width:3;stroke-dasharray:70;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){ .pay .slash{animation:draw2 3s ease-in-out infinite} }
+@keyframes draw2{0%,10%{stroke-dashoffset:70}40%,100%{stroke-dashoffset:0}}
+
+/* ---------- price ---------- */
+.price{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:18px}
+.toggles{display:flex;gap:18px;flex-wrap:wrap}
+.tg{display:grid;gap:6px}
+.tg .k{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);flex-wrap:wrap}
+.seg-ctl button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 14px;font-size:.86rem;font-weight:500;transition:background .25s,color .25s}
+.seg-ctl button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.stackbar{display:flex;height:46px;gap:2px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.sb{flex:1 0 0;display:grid;place-items:center;color:var(--surface);font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;transition:flex-grow .8s cubic-bezier(.3,.7,.2,1),opacity .5s;min-width:0}
+.sb.f{background:var(--accent)} .sb.t{background:var(--accent-2)} .sb.p{background:var(--amber)}
+.terms{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.term{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;min-width:0;transition:opacity .4s,transform .4s}
+.term .k{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.term .v{font-family:var(--f-display);font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.term .d{font-size:.8rem;color:var(--muted)}
+.term .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.term.total{background:var(--amber-soft);border-color:var(--amber)}
+.term.zero{opacity:.45;transform:scale(.97)}
+.op{display:grid;place-items:center;font-family:var(--f-display);font-size:1.5rem;color:var(--muted);flex:0 0 auto}
+.pnote{font-size:.86rem;color:var(--muted)}
+
+/* ---------- decisions ---------- */
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;counter-reset:q}
+.qs li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 16px 60px;position:relative;display:grid;gap:6px;min-width:0;transition:border-color .25s,transform .25s}
+.qs li:hover{border-color:var(--amber);transform:translateY(-2px)}
+.qs li::before{counter-increment:q;content:"Q" counter(q);position:absolute;left:14px;top:15px;font-family:var(--f-mono);font-weight:600;font-size:.85rem;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 6px}
+.qs li::after{content:"";position:absolute;right:14px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+@media (prefers-reduced-motion:no-preference){ .qs li::after{animation:blink 2s ease-in-out infinite} }
+@keyframes blink{50%{opacity:.2}}
+.qs li p{font-size:.9rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){ .qs.in li{animation:rise .6s cubic-bezier(.2,.7,.2,1) both} }
+.qs.in li:nth-child(2){animation-delay:.07s}.qs.in li:nth-child(3){animation-delay:.14s}.qs.in li:nth-child(4){animation-delay:.21s}
+.qs.in li:nth-child(5){animation-delay:.28s}.qs.in li:nth-child(6){animation-delay:.35s}.qs.in li:nth-child(7){animation-delay:.42s}.qs.in li:nth-child(8){animation-delay:.49s}
+
+/* ---------- scope + next ---------- */
+.scope{display:grid;grid-template-columns:repeat(var(--scn,3),1fr);gap:14px}
+.scope > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;display:grid;gap:8px;align-content:start}
+.scope h3{display:flex;align-items:center;gap:8px}
+.scope h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.scope ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:.92rem}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(var(--tn,5),1fr);gap:12px;padding-top:26px}
+.timeline .tl{position:absolute;top:8px;left:0;right:0;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.timeline .tl i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--amber),var(--accent))}
+@media (prefers-reduced-motion:no-preference){ .timeline.in .tl i{animation:fill 1.8s cubic-bezier(.4,.1,.2,1) both} }
+.timeline .st{display:grid;gap:4px;font-size:.9rem;min-width:0;position:relative}
+.timeline .st::before{content:"";position:absolute;top:-24px;left:0;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.timeline .st.now::before{border-color:var(--amber);background:var(--amber)}
+.timeline .st b{font-family:var(--f-display);font-weight:600}
+.timeline .st span.k{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:18px;font-size:.8rem;color:var(--muted);display:grid;gap:6px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px}
+  .cards{grid-template-columns:1fr 1fr}
+  .scene{grid-template-columns:1fr}
+  .qs,.scope{grid-template-columns:1fr}
+  .timeline{grid-template-columns:1fr;padding-top:0;padding-left:28px}
+  .timeline .tl{top:0;bottom:0;left:6px;right:auto;width:3px;height:auto}
+  .timeline .st::before{top:3px;left:-28px}
+  .summary{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .stages{grid-template-columns:repeat(var(--sn,5),minmax(0,1fr));gap:2px}
+  .stage .ep{display:none}
+  .stage .nm{font-size:.72rem}
+  .cards,.facts3{grid-template-columns:1fr}
+  .brow{grid-template-columns:1fr auto}
+  .brow .k{grid-column:1/-1}
+  .tiles i{font-size:.86rem}
+  .wire{margin:0 30px}
+  .node{width:70px}
+  .tickets{height:290px}
+}
+/* ---------- change-type selector ---------- */
+.ctype{display:grid;gap:10px}
+.ctype .k{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ctype-btns{display:grid;grid-template-columns:repeat(var(--cn,4),1fr);gap:8px}
+.ctb{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.9rem;text-align:left;
+  transition:transform .2s,border-color .2s,background .25s,color .25s,box-shadow .25s;min-width:0}
+.ctb span{min-width:0}
+.ctb svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;transition:stroke .25s}
+.ctb small{display:block;font-weight:400;font-size:.74rem;color:var(--muted);transition:color .25s}
+.ctb:hover{transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(10,40,50,.5)}
+.ctb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ctb[aria-pressed="true"] svg{stroke:var(--surface)}
+.ctb[aria-pressed="true"] small{color:var(--surface);opacity:.85}
+@media (prefers-reduced-motion:no-preference){ .ctb[aria-pressed="true"] svg{animation:wig .6s ease} }
+@keyframes wig{30%{transform:rotate(-14deg) scale(1.18)}60%{transform:rotate(8deg)}100%{transform:none}}
+.cstrip{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-family:var(--f-mono);font-size:.8rem}
+.cstrip .lbl{font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.cstrip .seg{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cstrip .tk{padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.cstrip .tk.ar{border:0;background:transparent;padding:0;color:var(--muted)}
+.cstrip .new .tk.hot{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:600}
+.cstrip .old .tk.hot{color:var(--muted);text-decoration:line-through;border-style:dashed}
+.cstrip .arr svg{width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+  .cstrip.go .old{animation:rise .4s both}
+  .cstrip.go .arr{animation:slidex .6s .25s cubic-bezier(.3,1.4,.5,1) both}
+  .cstrip.go .new{animation:rise .45s .45s both}
+  .cstrip.go .new .tk.hot{animation:hotpop .6s .8s cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes slidex{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes hotpop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:none}}
+.sc .hl{color:var(--amber);font-weight:700}
+@media (max-width:760px){ .ctype-btns{grid-template-columns:1fr 1fr} }
+
+/*SP-CSS-START*/
+/* ===== Supplier results component (all classes prefixed sp-) ===== */
+:root{
+  --sp-pass:#0aac23; --sp-fail:#dc3c3d; --sp-blocked:#fbb315; --sp-on:#ffffff; --sp-on-warn:#0b0b0b;
+  --sp-crit:#dc3c3d; --sp-crit-soft:#FCE4E4; --sp-major:#f18a59; --sp-minor-soft:#EEF2F3;
+  /* supplier accents, assigned by supplier order (data-acc 0..5) */
+  --sp-a0:#0B6F80; --sp-a0s:#DCEFF2; --sp-a1:#2852B8; --sp-a1s:#E1E8F8; --sp-a2:#7A4BB0; --sp-a2s:#EEE6F7;
+  --sp-a3:#9A5B0E; --sp-a3s:#F8EBD8; --sp-a4:#1F7A4D; --sp-a4s:#DFF2E7; --sp-a5:#B0306A; --sp-a5s:#F8E1EC;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sp-crit-soft:#3D1A1B; --sp-minor-soft:#1A2A30;
+  --sp-a0:#55C3D4; --sp-a0s:#123740; --sp-a1:#8DA9EE; --sp-a1s:#1A2747; --sp-a2:#B99AE6; --sp-a2s:#2A1F3B;
+  --sp-a3:#F0B062; --sp-a3s:#3A2A15; --sp-a4:#6FD39E; --sp-a4s:#15301F; --sp-a5:#EE8DB8; --sp-a5s:#3A1A28}}
+:root[data-theme="dark"]{--sp-crit-soft:#3D1A1B; --sp-minor-soft:#1A2A30;
+  --sp-a0:#55C3D4; --sp-a0s:#123740; --sp-a1:#8DA9EE; --sp-a1s:#1A2747; --sp-a2:#B99AE6; --sp-a2s:#2A1F3B;
+  --sp-a3:#F0B062; --sp-a3s:#3A2A15; --sp-a4:#6FD39E; --sp-a4s:#15301F; --sp-a5:#EE8DB8; --sp-a5s:#3A1A28}
+.sp{--sa:var(--accent);--sa-soft:var(--accent-soft)}
+.sp [data-acc="0"],.sp[data-acc="0"],.sp-modal[data-acc="0"]{--sa:var(--sp-a0);--sa-soft:var(--sp-a0s)}
+.sp [data-acc="1"],.sp[data-acc="1"],.sp-modal[data-acc="1"]{--sa:var(--sp-a1);--sa-soft:var(--sp-a1s)}
+.sp [data-acc="2"],.sp[data-acc="2"],.sp-modal[data-acc="2"]{--sa:var(--sp-a2);--sa-soft:var(--sp-a2s)}
+.sp [data-acc="3"],.sp[data-acc="3"],.sp-modal[data-acc="3"]{--sa:var(--sp-a3);--sa-soft:var(--sp-a3s)}
+.sp [data-acc="4"],.sp[data-acc="4"],.sp-modal[data-acc="4"]{--sa:var(--sp-a4);--sa-soft:var(--sp-a4s)}
+.sp [data-acc="5"],.sp[data-acc="5"],.sp-modal[data-acc="5"]{--sa:var(--sp-a5);--sa-soft:var(--sp-a5s)}
+.sp-head{display:grid;gap:8px}
+.sp-eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sp-lede{max-width:64ch;color:var(--muted)}
+.sp-mono{font-family:var(--f-mono)}
+@keyframes sp-rise{from{opacity:.12;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes sp-pop{0%{transform:scale(.2);opacity:.2}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+
+/* compare */
+.sp-compare{display:grid;gap:8px}
+.sp-crow{display:grid;grid-template-columns:150px 1fr 92px 96px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;text-align:left;color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;width:100%}
+.sp-crow > *{min-width:0}
+.sp-crow:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(10,40,50,.5)}
+.sp-crow.on{border-color:var(--sa);box-shadow:0 0 0 2px var(--sa-soft)}
+.sp-crow .nm{font-family:var(--f-display);font-weight:600}
+.sp-crow .nm small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:400}
+.sp-crow .rate{font-family:var(--f-display);font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;text-align:right}
+.sp-crow .rate small{display:block;font-family:var(--f-body);font-weight:400;font-size:.72rem;color:var(--muted)}
+.sp-cbadge{justify-self:end;display:inline-flex;align-items:center;gap:6px;background:var(--sp-crit);color:var(--sp-on);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.sp-cbadge svg{width:10px;height:10px;fill:currentColor}
+@media (prefers-reduced-motion:no-preference){ .sp-cbadge{animation:sp-beat 1.8s ease-in-out infinite} }
+@keyframes sp-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+
+/* stacked bar shared */
+.sp-stack{display:flex;height:22px;gap:2px;border-radius:0 4px 4px 0;overflow:hidden;border-left:1px solid var(--muted)}
+.sp-sg{display:grid;place-items:center;font-size:.72rem;font-weight:600;color:var(--sp-on);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;transition:width 1s cubic-bezier(.3,.7,.2,1)}
+.sp-sg.p{background:var(--sp-pass)}.sp-sg.f{background:var(--sp-fail)}.sp-sg.b{background:var(--sp-blocked);color:var(--sp-on-warn)}
+.sp-sg.cr{background:var(--sp-crit)}.sp-sg.mj{background:var(--sp-major);color:var(--sp-on-warn)}.sp-sg.mn{background:var(--sp-minor-soft);color:var(--ink);border:1px solid var(--line)}
+.sp-sg.op{background:var(--sp-crit)}.sp-sg.cl{background:var(--muted)}
+
+/* tabs */
+.sp-tabs{position:relative;display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--surface);justify-self:start;max-width:100%;flex-wrap:wrap}
+.sp-tabs button{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 18px;font-weight:600;font-size:.92rem;cursor:pointer;transition:color .3s}
+.sp-tabs button[aria-selected="true"]{color:var(--surface)}
+.sp-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:0;border-radius:999px;background:var(--sa);transition:left .45s cubic-bezier(.4,1.3,.5,1),width .45s,background .45s}
+.sp-panel{display:grid;gap:22px;min-width:0}
+@media (prefers-reduced-motion:no-preference){ .sp-panel.sp-anim{animation:sp-rise .6s cubic-bezier(.2,.7,.2,1) both} }
+
+/* hero */
+.sp-hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.sp-hero > *{min-width:0}
+.sp-hero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--sa)}
+.sp-h{font-family:var(--f-display);font-size:clamp(1.5rem,3.6vw,2.2rem);font-weight:700;margin:0;letter-spacing:-.01em}
+.sp-h span{font-weight:500;color:var(--muted);font-size:.6em}
+.sp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 11px;font-size:.78rem;color:var(--muted)}
+.sp-chip b{color:var(--ink);font-weight:600}
+.sp-ring{position:relative;width:180px;height:180px}
+.sp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sp-ring circle{fill:none;stroke-width:15}
+.sp-ring .bgc{stroke:var(--line)}
+.sp-ring .seg{transition:stroke-dasharray 1.4s cubic-bezier(.3,.7,.2,1)}
+.sp-ring .mid{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.sp-ring .mid b{font-family:var(--f-display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sp-ring .mid span{font-size:.76rem;color:var(--muted)}
+.sp-orbit{position:absolute;inset:-8px;border-radius:50%;border:1px dashed var(--line)}
+.sp-orbit i{position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--sa);box-shadow:0 0 0 4px var(--sa-soft)}
+@media (prefers-reduced-motion:no-preference){ .sp-orbit{animation:sp-spin 9s linear infinite} }
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+
+/* kpis */
+.sp-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;perspective:800px}
+.sp-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px;min-width:0;position:relative;overflow:hidden}
+.sp-kpi .n{font-family:var(--f-display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:6px}
+.sp-kpi .n small{font-size:.76rem;color:var(--muted);font-weight:500}
+.sp-kpi .l{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sp-kpi .l i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.sp-kpi.crit{background:var(--sp-crit-soft);border-color:var(--sp-crit)}
+.sp-kpi.crit .n{color:var(--sp-crit)}
+@media (prefers-reduced-motion:no-preference){
+  .sp-anim .sp-kpi{animation:sp-flip .7s cubic-bezier(.2,.8,.3,1.1) both}
+  .sp-kpi.crit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--sp-crit);border-radius:12px;animation:sp-throb 2s ease-in-out infinite}
+}
+@keyframes sp-flip{from{transform:rotateX(-80deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-throb{50%{opacity:.1}}
+
+/* blocks */
+.sp-block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px;min-width:0}
+.sp-bh{font-family:var(--f-display);font-size:1.15rem;font-weight:600;margin:0}
+.sp-sub{font-size:.88rem;color:var(--muted);margin:0}
+.sp-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.sp-legend span{display:inline-flex;align-items:center;gap:6px}
+.sp-sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sp-cats{display:grid;gap:9px}
+.sp-cat{display:grid;grid-template-columns:minmax(110px,170px) 1fr 86px;gap:14px;align-items:center;font-size:.9rem;padding:4px 6px;border-radius:8px;transition:background .2s,transform .2s}
+.sp-cat:hover{background:var(--bg);transform:translateX(4px)}
+.sp-cat > *{min-width:0}
+.sp-cat .nm{font-weight:600}
+.sp-cat .nm small{display:block;font-weight:400;color:var(--muted);font-size:.72rem}
+.sp-cat .tot{text-align:right;font-variant-numeric:tabular-nums;font-size:.84rem}
+.sp-cat .tot b{font-size:1rem}
+@media (prefers-reduced-motion:no-preference){ .sp-anim .sp-cat{animation:sp-rise .5s both} }
+details.sp-tv summary{cursor:pointer;font-size:.84rem;color:var(--sa)}
+.sp-scroll{overflow-x:auto}
+table.sp-table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+table.sp-table th,table.sp-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.sp-table th{color:var(--muted);font-weight:500}
+
+/* journey */
+.sp-jtrack{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;padding-top:34px}
+.sp-jline{position:absolute;left:8%;right:8%;top:16px;border-top:2px dashed var(--line)}
+.sp-jfill{position:absolute;left:8%;top:16px;height:2px;width:0;background:var(--sa);transition:width 2.6s linear}
+.sp-jplane{position:absolute;top:4px;left:8%;width:26px;height:26px;transform:translateX(-50%);transition:left 2.6s linear;z-index:2}
+.sp-jplane svg{width:100%;height:100%;fill:var(--sa);transform:rotate(90deg)}
+.sp-jstep{display:grid;justify-items:center;gap:6px;text-align:center;min-width:0}
+.sp-bub{width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;background:var(--sa-soft);border:2px solid var(--sa);
+  font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin-top:calc((96px - var(--d))/2);position:relative;transition:transform .2s}
+.sp-bub:hover{transform:scale(1.08)}
+.sp-bub.hc{border-color:var(--sp-crit);background:var(--sp-crit-soft)}
+.sp-bub i{position:absolute;top:-8px;right:-12px;font-style:normal;font-size:.64rem;font-weight:700;background:var(--sp-crit);color:var(--sp-on);border-radius:999px;padding:1px 6px;font-family:var(--f-mono);white-space:nowrap}
+.sp-bub.wait{transform:scale(.2);opacity:.2}
+@media (prefers-reduced-motion:no-preference){
+  .sp-bub.go{animation:sp-pop .6s cubic-bezier(.3,1.6,.5,1) both}
+  .sp-bub.go i{animation:sp-drop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+  .sp-bub.hc.go::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--sp-crit);animation:sp-ring 1.6s .6s ease-out 3}
+}
+@keyframes sp-drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-ring{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.45)}}
+.sp-jstep .nm{font-weight:600;font-size:.86rem}
+.sp-jstep .sub{font-size:.7rem;color:var(--muted)}
+
+/* critical */
+.sp-block.cr{border-color:var(--sp-crit);background:linear-gradient(180deg,var(--sp-crit-soft),var(--surface) 120px)}
+.sp-ticker{overflow:hidden;border-radius:8px;background:var(--ink);color:var(--surface);font-family:var(--f-mono);font-size:.78rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.sp-tick-in{display:flex;width:max-content;gap:40px;padding:8px 0;white-space:nowrap}
+.sp-tick-in span{display:inline-flex;gap:8px;align-items:center}
+.sp-tick-in svg{width:10px;height:10px;fill:var(--sp-crit)}
+@media (prefers-reduced-motion:no-preference){ .sp-tick-in{animation:sp-marq var(--dur,60s) linear infinite} .sp-ticker:hover .sp-tick-in{animation-play-state:paused} }
+@media (prefers-reduced-motion:reduce){ .sp-tick-in{flex-wrap:wrap;width:auto;white-space:normal;padding:8px 12px;gap:8px 24px} .sp-tick-in .dup{display:none} }
+@keyframes sp-marq{to{transform:translateX(-50%)}}
+.sp-crits{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.sp-card{background:var(--surface);border:1px solid var(--sp-crit);border-radius:12px;padding:14px 16px 14px 20px;display:grid;gap:8px;position:relative;overflow:hidden;min-width:0}
+.sp-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sp-crit)}
+.sp-card::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--sp-crit) 16%,transparent) 50%,transparent 60%);transform:translateX(-110%);pointer-events:none}
+.sp-card .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-card .ado{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);margin-left:auto}
+.sp-card p{font-size:.92rem;margin:0}
+.sp-siren{width:10px;height:10px;border-radius:50%;background:var(--sp-crit);display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+  .sp-anim .sp-card{animation:sp-slam .6s cubic-bezier(.2,.9,.3,1.25) both}
+  .sp-card::after{animation:sp-shine 5s ease-in-out infinite}
+  .sp-card:hover{animation:sp-shake .4s ease}
+  .sp-siren{animation:sp-siren 1.4s ease-in-out infinite}
+}
+@keyframes sp-slam{from{opacity:.1;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes sp-shine{0%,60%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+@keyframes sp-shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@keyframes sp-siren{50%{opacity:.3;transform:scale(.75)}}
+
+/* chips */
+.sp-sev{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.sp-sev svg{width:10px;height:10px;fill:currentColor}
+.sp-sev.Critical{background:var(--sp-crit);color:var(--sp-on)}
+.sp-sev.Major{background:var(--sp-major);color:var(--sp-on-warn)}
+.sp-sev.Minor{background:var(--sp-minor-soft);color:var(--ink);border:1px solid var(--line)}
+.sp-ep{font-family:var(--f-mono);font-size:.7rem;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted);white-space:nowrap}
+.sp-st{font-size:.7rem;font-weight:600;border-radius:4px;padding:0 6px;white-space:nowrap}
+.sp-st.open{background:var(--sp-crit-soft);color:var(--sp-crit)}
+.sp-st.closed{background:var(--sp-minor-soft);color:var(--muted)}
+
+/* all bugs */
+.sp-dist{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;align-items:center;font-size:.84rem}
+.sp-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);flex-wrap:wrap}
+.sp-seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.sp-seg button[aria-pressed="true"]{background:var(--sa);color:var(--surface)}
+.sp-search{border:1px solid var(--line);border-radius:999px;padding:5px 14px;background:var(--surface);color:var(--ink);min-width:0;flex:1 1 180px;max-width:300px;font:inherit}
+.sp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sp-bug{display:grid;grid-template-columns:66px 84px 1fr auto;gap:12px;align-items:baseline;padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.87rem;transition:transform .2s,box-shadow .2s}
+.sp-bug:hover{transform:translateX(4px);box-shadow:-4px 0 0 var(--sa)}
+.sp-bug > *{min-width:0}
+.sp-bug.Critical{border-color:var(--sp-crit);background:linear-gradient(90deg,var(--sp-crit-soft),var(--surface) 40%)}
+.sp-bug .id{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.sp-bug .meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (prefers-reduced-motion:no-preference){ .sp-bug.show{animation:sp-rise .4s ease both} }
+.sp-empty{color:var(--muted);font-size:.9rem;padding:8px}
+.sp-note{font-size:.82rem;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:0}
+.sp-src{font-size:.76rem;color:var(--muted);margin:0}
+.sp-src code{font-family:var(--f-mono);font-size:.72rem;word-break:break-all}
+.sp-tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.35}
+
+/* clickable critical items */
+.sp-card[data-bug],.sp-bug[data-bug]{cursor:pointer}
+.sp-card[data-bug]:hover{box-shadow:0 14px 30px -18px color-mix(in srgb,var(--sp-crit) 70%,transparent)}
+.sp-more{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:var(--sp-crit);justify-self:start}
+.sp-more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.sp-card:hover .sp-more svg,.sp-card:focus-visible .sp-more svg{transform:translateX(4px)}
+.sp-bug[data-bug] .ttl::after{content:" · details";color:var(--sp-crit);font-weight:600;font-size:.8em}
+
+/* modal */
+:root{--sp-pass-soft:#E3F6E6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sp-pass-soft:#16301C}}
+:root[data-theme="dark"]{--sp-pass-soft:#16301C}
+.sp-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sp-mback{position:absolute;inset:0;background:rgba(8,18,22,.58);backdrop-filter:blur(5px)}
+.sp-mcard{position:relative;width:min(780px,100%);max-height:100%;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--sp-crit);border-radius:18px;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.6);display:grid;grid-template-rows:auto 1fr auto}
+.sp-mhead{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,var(--sp-crit-soft),var(--surface));padding:18px 56px 14px 22px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.sp-mhead::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--sp-crit)}
+.sp-mhead .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-mhead .ado{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.sp-mhead h3{font-family:var(--f-display);font-size:clamp(1.05rem,2.4vw,1.3rem);font-weight:600;margin:0;line-height:1.3}
+.sp-mx{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .25s}
+.sp-mx:hover{transform:rotate(90deg)}
+.sp-mx svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sp-mbody{padding:18px 22px;display:grid;gap:14px;min-width:0}
+.sp-msec{display:grid;gap:6px;min-width:0}
+.sp-msec h5,.sp-ae h5{margin:0;font-family:var(--f-mono);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sp-msec p,.sp-ae p{margin:0;font-size:.94rem;line-height:1.55}
+.sp-msec.plain p{font-family:var(--f-display);font-size:1.08rem;font-weight:500}
+.sp-msec.why{background:var(--sp-crit-soft);border-radius:10px;padding:10px 14px}
+.sp-msec.why h5{color:var(--sp-crit)}
+.sp-steps{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:spst}
+.sp-steps li{position:relative;padding-left:34px;font-size:.92rem;min-height:24px}
+.sp-steps li::before{counter-increment:spst;content:counter(spst);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--sa-soft);color:var(--ink);
+  display:grid;place-items:center;font-family:var(--f-mono);font-size:.74rem;font-weight:600;border:1px solid var(--sa)}
+.sp-ae{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp-ae > div{border-radius:10px;padding:10px 14px;display:grid;gap:6px;min-width:0}
+.sp-ae .a{background:var(--sp-crit-soft);border:1px solid color-mix(in srgb,var(--sp-crit) 40%,transparent)}
+.sp-ae .a h5{color:var(--sp-crit)}
+.sp-ae .e{background:var(--sp-pass-soft);border:1px solid color-mix(in srgb,var(--sp-pass) 40%,transparent)}
+.sp-ae .e h5{color:var(--sp-pass)}
+.sp-ae.single{grid-template-columns:1fr}
+.sp-tc{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.sp-tc .id{font-family:var(--f-mono);font-size:.8rem;font-weight:600;color:var(--sa)}
+.sp-rule{font-size:.8rem;color:var(--muted)}
+.sp-caveat{display:flex;gap:10px;align-items:flex-start;background:var(--sp-minor-soft);border:1px solid var(--sp-blocked);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.sp-caveat svg{width:18px;height:18px;flex:0 0 auto;fill:var(--sp-blocked);margin-top:2px}
+.sp-missing{border-left:3px solid var(--line);padding-left:12px;font-size:.86rem;color:var(--muted)}
+.sp-mfoot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px 12px 22px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sp-mfoot .src{font-size:.74rem;color:var(--muted);min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.sp-mfoot .src code{font-family:var(--f-mono);font-size:.7rem}
+.sp-mnav{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums;font-size:.84rem;color:var(--muted)}
+.sp-mnav button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:500;font-size:.84rem;cursor:pointer;transition:transform .15s}
+.sp-mnav button:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:no-preference){
+  .sp-modal.open .sp-mback{animation:sp-fade .3s ease both}
+  .sp-modal.open .sp-mcard{animation:sp-zoom .45s cubic-bezier(.2,.9,.3,1.1) both}
+  .sp-modal.closing .sp-mback{animation:sp-fade .22s ease reverse both}
+  .sp-modal.closing .sp-mcard{animation:sp-zoom .22s ease-in reverse both}
+  .sp-mbody.in-l{animation:sp-inl .38s cubic-bezier(.2,.8,.3,1) both}
+  .sp-mbody.in-r{animation:sp-inr .38s cubic-bezier(.2,.8,.3,1) both}
+  .sp-mbody > *{animation:sp-rise .45s cubic-bezier(.2,.7,.2,1) both}
+  .sp-mbody > :nth-child(2){animation-delay:.06s}.sp-mbody > :nth-child(3){animation-delay:.12s}.sp-mbody > :nth-child(4){animation-delay:.18s}
+  .sp-mbody > :nth-child(5){animation-delay:.24s}.sp-mbody > :nth-child(6){animation-delay:.3s}.sp-mbody > :nth-child(7){animation-delay:.36s}
+  .sp-steps li{animation:sp-rise .35s both}
+  .sp-mhead .sp-siren{animation:sp-siren 1.4s ease-in-out infinite}
+}
+@keyframes sp-fade{from{opacity:0}to{opacity:1}}
+@keyframes sp-zoom{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes sp-inl{from{opacity:.2;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes sp-inr{from{opacity:.2;transform:translateX(40px)}to{opacity:1;transform:none}}
+@media (max-width:600px){ .sp-ae{grid-template-columns:1fr} .sp-mhead{padding-right:52px} }
+
+@media (max-width:900px){ .sp-kpis{grid-template-columns:repeat(3,1fr)} .sp-crow{grid-template-columns:120px 1fr 80px} .sp-crow .sp-cbadge{grid-column:1/-1;justify-self:start} }
+@media (max-width:640px){
+  .sp-hero{grid-template-columns:1fr} .sp-ring{margin:0 auto}
+  .sp-kpis{grid-template-columns:1fr 1fr}
+  .sp-crow{grid-template-columns:1fr 70px} .sp-crow .sp-stack{grid-column:1/-1;grid-row:2}
+  .sp-cat{grid-template-columns:1fr 70px} .sp-cat .sp-stack{grid-column:1/-1;grid-row:2}
+  .sp-bug{grid-template-columns:1fr auto} .sp-bug .ttl{grid-column:1/-1} .sp-bug .meta{justify-content:flex-start;grid-column:1/-1}
+  .sp-jstep .nm{font-size:.7rem} .sp-jstep .sub{display:none}
+  .sp-dist{grid-template-columns:1fr}
+}
+/*SP-CSS-END*/
+</style>
+
+<div class="wrap">
+<nav class="top" aria-label="Sections"><ul id="navlist"></ul></nav>
+<div id="kroot"></div>
+<!--SP-HTML-START-->
+<section id="results" class="sp">
+  <div class="sp-head">
+    <span class="sp-eyebrow">Supplier results</span>
+    <h2 id="spTitle">How each supplier did</h2>
+    <p class="sp-lede" id="spLede">Test cases run by category, and the bugs reported in Azure DevOps. Pick a supplier to see its details.</p>
+  </div>
+  <div class="sp-compare" id="spCompare"></div>
+  <div class="sp-tabs" role="tablist" aria-label="Supplier" id="spTabs"><span class="sp-ind" id="spInd" aria-hidden="true"></span></div>
+  <div class="sp-panel" id="spPanel" role="tabpanel"></div>
+</section>
+<div class="sp-tip" id="spTip" hidden></div>
+<div class="sp-modal" id="spModal" hidden role="dialog" aria-modal="true" aria-labelledby="spMTitle">
+  <div class="sp-mback" data-close></div>
+  <div class="sp-mcard" id="spMCard"></div>
+</div>
+<!--SP-HTML-END-->
+<div id="kroot2"></div>
+</div>
+
+<script id="feature-data" type="application/json">{"title":"Re-Issue Kickoff Review","eyebrow":"QA kickoff review · Product Owner","headline":["Re-Issue:","change a ticketed flight"],"lede":"A traveller who already holds a ticket can move to a new date, route or fare. We swap the old ticket for a new one, charge the difference plus any change penalty, and the booking reference stays the same.","hero":{"aria":"Illustration: the original ticket is exchanged for a new ticket under the same booking reference","before":{"tag":"Original ticket","from":"DXB","to":"MCT","rows":[["Booking ref","SAMPLE",true],["Ticket","•••• 0001"],["Flight date","14 Dec"]],"stub":["ECONOMY","1 ADT"]},"after":{"tag":"New ticket","from":"DXB","to":"MCT","rows":[["Booking ref","SAMPLE",true,"same"],["Ticket","•••• 0002 new"],["Flight date","21 Dec"]],"stub":["ECONOMY","1 ADT"]},"stamp":"EXCHANGED","note":"Example data only. DXB→MCT is the sample route in the Re-Issue collection."},"summary":[{"n":5,"label":"steps in the traveller's journey"},{"n":4,"label":"new API calls, plus the existing Retrieve"},{"n":3,"label":"suppliers: Oman Air, Aegean, AJet"},{"n":1,"label":"booking reference, kept from start to end"}],"journey":{"eyebrow":"The journey","title":"Five steps from \"I want to change\" to a new ticket","lede":"Pick what the traveller changes: the date, the origin, the destination or the booking class. Then press play to watch the whole change happen: the traveller's screen on the left, the messages moving between the app, our API and the airline on the right, and below them the real API request and response as QA sends it in Postman.","variantPrompt":"What does the traveller change?","lanes":["Travel app","Our API","Airline"],"postman":{"folder":"5. Reissue","headers":[["x-api-key","{{apiKey}}"],["Client-Id","{{clientId}}"]]},"variants":[{"id":"date","label":"Date","sub":"Same route, new day","icon":"calendar","strip":{"label":"Date change","before":["DXB","→","MCT","14 Dec","Economy (N)"],"after":["DXB","→","MCT","21 Dec","Economy (N)"],"hot":[3]},"board":{"Route":["DXB-MCT","DXB-MCT"],"Flight date":["14 DEC","21 DEC"],"Booking class":["N ECONOMY","N ECONOMY"]},"steps":[{"nm":"Check","ep":"Eligibility","say":"\"Can I change my flight?\"","req":"Eligibility","res":"isChangeable: yes","sys":["Looks up the ticketed booking by its reference.","Answers whether it can be changed."],"qa":["A ticketed booking gets a yes.","Wrong or missing booking details are refused."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003c/div>\u003cspan class=\"muted small\">What do you want to change?\u003c/span>\u003cdiv class=\"dates\">\u003cspan class=\"on\">DATE\u003c/span>\u003cspan>FROM\u003c/span>\u003cspan>TO\u003c/span>\u003cspan>CLASS\u003c/span>\u003c/div>\u003cdiv class=\"cta tap\">Change flight\u003c/div>\u003cspan class=\"pill late\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> This booking can be changed\u003c/span>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Eligibility","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}","response":"{\n  \"isChangeable\": true\n}","checks":["Status code is 200","isChangeable is true for a ticketed booking"],"next":"Next: Reshop sends the same booking details plus the new date."}},{"nm":"Find new flights","ep":"Reshop","say":"\"Show me other dates.\"","req":"Reshop · new date + all passengers","res":"offers + change price","sys":["Searches the same route on the new date for the whole party.","Each offer carries its change amount."],"qa":["Every passenger is included, same types and counts.","The amount on each offer adds up.","Every offer matches the requested route and date."],"screen":"\u003ch4>Pick a new date\u003c/h4>\u003cdiv class=\"dates\">\u003cspan>19 DEC\u003c/span>\u003cspan class=\"on\">21 DEC\u003c/span>\u003cspan>22 DEC\u003c/span>\u003cspan>24 DEC\u003c/span>\u003c/div>\u003cdiv class=\"opt sel\">\u003cb>Economy Comfort\u003c/b>\u003cb>4,707\u003c/b>\u003csmall>DXB → MCT · 21 Dec\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>\u003cdiv class=\"opt\">\u003cb>Flex\u003c/b>\u003cb>1,740\u003c/b>\u003csmall>no penalty\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reshop","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-21T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}","response":"{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → MCT, 21 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 1500,\n        \"taxDifference\": 240,\n        \"penalty\": 2967,\n        \"totalPayable\": 4707\n      }\n    }\n    // … more offers\n  ]\n}","checks":["Status code is 200","offers is not empty","Every passenger of the booking is in the request","Every offer matches the requested route and date","modifyPrice parts add up to totalPayable"],"next":"Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."}},{"nm":"Confirm price","ep":"Reprice","say":"\"This one. What is the final amount?\"","req":"Reprice · chosen offer","res":"confirmed price","sys":["Confirms the price of the chosen offer.","Returns an offer that is ready to exchange."],"qa":["The price matches the offer the traveller picked.","Only an offer from this search is accepted."],"screen":"\u003ch4>Review your change\u003c/h4>\u003cdiv class=\"card\">\u003cspan class=\"muted small\">Date change\u003c/span>\u003cspan>\u003cspan class=\"strike\">14 Dec\u003c/span> → \u003cb class=\"hl\">21 Dec\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>Fare difference\u003c/span>\u003cb>1,500\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tax difference\u003c/span>\u003cb>240\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Change penalty\u003c/span>\u003cb>2,967\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>You pay (EGP)\u003c/span>\u003cspan class=\"big\">4,707\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"cta tap\">Confirm change\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reprice","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}","checks":["Status code is 200","Same offer the traveller picked","Price matches the Reshop offer"],"next":"Saved: the new responseId + offerId → sent to Exchange."}},{"nm":"Exchange","ep":"Exchange","say":"\"Change it.\"","req":"Exchange","res":"same booking ref + new tickets","sys":["Issues new tickets for everyone on the booking.","Keeps the booking reference."],"qa":["The booking reference is unchanged.","Every passenger gets a new ticket number.","An offer can be used only once."],"screen":"\u003ch4>Issuing new tickets\u003c/h4>\u003cdiv class=\"bar\">\u003ci>\u003c/i>\u003c/div>\u003cspan class=\"muted\">Exchanging 3 tickets…\u003c/span>\u003cdiv class=\"card late\">\u003cspan class=\"pill\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> New tickets issued\u003c/span>\u003cdiv class=\"row\">\u003cspan>Booking ref\u003c/span>\u003cb class=\"mono\">SAMPLE\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tickets\u003c/span>\u003cb class=\"mono\">•••• 0004–0006\u003c/b>\u003c/div>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Exchange","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}","checks":["Status code is 200","pnr is the same as the booked pnr","One new ticket number per passenger"],"next":"Next: Retrieve the booking with the same pnr."}},{"nm":"See updated trip","ep":"Retrieve","say":"\"Show my booking.\"","req":"Retrieve","res":"updated itinerary","sys":["Returns the booking with the new flight and the new tickets."],"qa":["Only the new flight is listed.","The new tickets can still be cancelled (voided).","Nothing is returned without a valid API key."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card fadeout\">\u003cdiv class=\"row\">\u003cb class=\"strike\">DXB → MCT\u003c/b>\u003cspan class=\"pill amb\">Replaced\u003c/span>\u003c/div>\u003cspan class=\"strike\">14 Dec · Economy (N)\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan>\u003cb class=\"hl\">21 Dec\u003c/b> · Economy (N) · 2 adults, 1 infant\u003c/span>\u003cspan class=\"muted mono\">Booking ref SAMPLE\u003c/span>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/FlightBooking/Retrieve","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → MCT · 21 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}","checks":["Status code is 200","Only the new flight is listed","tickets show the new numbers"],"next":"End of the flow: the traveller sees the changed trip."}}]},{"id":"origin","label":"Origin","sub":"Fly from somewhere else","icon":"takeoff","strip":{"label":"Origin change","before":["DXB","→","MCT","14 Dec","Economy (N)"],"after":["AUH","→","MCT","14 Dec","Economy (N)"],"hot":[0]},"board":{"Route":["DXB-MCT","AUH-MCT"],"Flight date":["14 DEC","14 DEC"],"Booking class":["N ECONOMY","N ECONOMY"]},"steps":[{"nm":"Check","ep":"Eligibility","say":"\"Can I change my flight?\"","req":"Eligibility","res":"isChangeable: yes","sys":["Looks up the ticketed booking by its reference.","Answers whether it can be changed."],"qa":["A ticketed booking gets a yes.","Wrong or missing booking details are refused."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003c/div>\u003cspan class=\"muted small\">What do you want to change?\u003c/span>\u003cdiv class=\"dates\">\u003cspan>DATE\u003c/span>\u003cspan class=\"on\">FROM\u003c/span>\u003cspan>TO\u003c/span>\u003cspan>CLASS\u003c/span>\u003c/div>\u003cdiv class=\"cta tap\">Change flight\u003c/div>\u003cspan class=\"pill late\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> This booking can be changed\u003c/span>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Eligibility","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}","response":"{\n  \"isChangeable\": true\n}","checks":["Status code is 200","isChangeable is true for a ticketed booking"],"next":"Next: Reshop sends the same booking details plus the new origin."}},{"nm":"Find new flights","ep":"Reshop","say":"\"I want to fly from Abu Dhabi instead.\"","req":"Reshop · new origin + all passengers","res":"offers + change price","sys":["Searches the new route for the whole party.","Each offer carries its change amount."],"qa":["Every passenger is included, same types and counts.","The amount on each offer adds up.","Every offer matches the requested route and date."],"screen":"\u003ch4>Change where you fly from\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>From\u003c/span>\u003cspan>\u003cspan class=\"strike\">DXB\u003c/span> \u003cb class=\"hl\">AUH\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"row\">\u003cspan>To\u003c/span>\u003cb>MCT\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Date\u003c/span>\u003cb>14 Dec\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"opt sel\">\u003cb>Economy Comfort\u003c/b>\u003cb>5,377\u003c/b>\u003csmall>AUH → MCT · 14 Dec\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>\u003cdiv class=\"opt\">\u003cb>Flex\u003c/b>\u003cb>2,410\u003c/b>\u003csmall>no penalty\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reshop","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"AUH\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}","response":"{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // AUH → MCT, 14 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 2100,\n        \"taxDifference\": 310,\n        \"penalty\": 2967,\n        \"totalPayable\": 5377\n      }\n    }\n    // … more offers\n  ]\n}","checks":["Status code is 200","offers is not empty","Every passenger of the booking is in the request","Every offer matches the requested route and date","modifyPrice parts add up to totalPayable"],"next":"Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."}},{"nm":"Confirm price","ep":"Reprice","say":"\"This one. What is the final amount?\"","req":"Reprice · chosen offer","res":"confirmed price","sys":["Confirms the price of the chosen offer.","Returns an offer that is ready to exchange."],"qa":["The price matches the offer the traveller picked.","Only an offer from this search is accepted."],"screen":"\u003ch4>Review your change\u003c/h4>\u003cdiv class=\"card\">\u003cspan class=\"muted small\">Origin change\u003c/span>\u003cspan>\u003cspan class=\"strike\">DXB\u003c/span> → \u003cb class=\"hl\">AUH\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>Fare difference\u003c/span>\u003cb>2,100\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tax difference\u003c/span>\u003cb>310\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Change penalty\u003c/span>\u003cb>2,967\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>You pay (EGP)\u003c/span>\u003cspan class=\"big\">5,377\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"cta tap\">Confirm change\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reprice","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}","checks":["Status code is 200","Same offer the traveller picked","Price matches the Reshop offer"],"next":"Saved: the new responseId + offerId → sent to Exchange."}},{"nm":"Exchange","ep":"Exchange","say":"\"Change it.\"","req":"Exchange","res":"same booking ref + new tickets","sys":["Issues new tickets for everyone on the booking.","Keeps the booking reference."],"qa":["The booking reference is unchanged.","Every passenger gets a new ticket number.","An offer can be used only once."],"screen":"\u003ch4>Issuing new tickets\u003c/h4>\u003cdiv class=\"bar\">\u003ci>\u003c/i>\u003c/div>\u003cspan class=\"muted\">Exchanging 3 tickets…\u003c/span>\u003cdiv class=\"card late\">\u003cspan class=\"pill\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> New tickets issued\u003c/span>\u003cdiv class=\"row\">\u003cspan>Booking ref\u003c/span>\u003cb class=\"mono\">SAMPLE\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tickets\u003c/span>\u003cb class=\"mono\">•••• 0004–0006\u003c/b>\u003c/div>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Exchange","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}","checks":["Status code is 200","pnr is the same as the booked pnr","One new ticket number per passenger"],"next":"Next: Retrieve the booking with the same pnr."}},{"nm":"See updated trip","ep":"Retrieve","say":"\"Show my booking.\"","req":"Retrieve","res":"updated itinerary","sys":["Returns the booking with the new flight and the new tickets."],"qa":["Only the new flight is listed.","The new tickets can still be cancelled (voided).","Nothing is returned without a valid API key."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card fadeout\">\u003cdiv class=\"row\">\u003cb class=\"strike\">DXB → MCT\u003c/b>\u003cspan class=\"pill amb\">Replaced\u003c/span>\u003c/div>\u003cspan class=\"strike\">14 Dec · Economy (N)\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>\u003cspan class=\"hl\">AUH → MCT\u003c/span>\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan>14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003cspan class=\"muted mono\">Booking ref SAMPLE\u003c/span>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/FlightBooking/Retrieve","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* AUH → MCT · 14 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}","checks":["Status code is 200","Only the new flight is listed","tickets show the new numbers"],"next":"End of the flow: the traveller sees the changed trip."}}]},{"id":"destination","label":"Destination","sub":"Fly somewhere else","icon":"landing","strip":{"label":"Destination change","before":["DXB","→","MCT","14 Dec","Economy (N)"],"after":["DXB","→","SLL","14 Dec","Economy (N)"],"hot":[2]},"board":{"Route":["DXB-MCT","DXB-SLL"],"Flight date":["14 DEC","14 DEC"],"Booking class":["N ECONOMY","N ECONOMY"]},"steps":[{"nm":"Check","ep":"Eligibility","say":"\"Can I change my flight?\"","req":"Eligibility","res":"isChangeable: yes","sys":["Looks up the ticketed booking by its reference.","Answers whether it can be changed."],"qa":["A ticketed booking gets a yes.","Wrong or missing booking details are refused."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003c/div>\u003cspan class=\"muted small\">What do you want to change?\u003c/span>\u003cdiv class=\"dates\">\u003cspan>DATE\u003c/span>\u003cspan>FROM\u003c/span>\u003cspan class=\"on\">TO\u003c/span>\u003cspan>CLASS\u003c/span>\u003c/div>\u003cdiv class=\"cta tap\">Change flight\u003c/div>\u003cspan class=\"pill late\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> This booking can be changed\u003c/span>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Eligibility","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}","response":"{\n  \"isChangeable\": true\n}","checks":["Status code is 200","isChangeable is true for a ticketed booking"],"next":"Next: Reshop sends the same booking details plus the new destination."}},{"nm":"Find new flights","ep":"Reshop","say":"\"I need to go to Salalah instead.\"","req":"Reshop · new destination + all passengers","res":"offers + change price","sys":["Searches the new route for the whole party.","Each offer carries its change amount."],"qa":["Every passenger is included, same types and counts.","The amount on each offer adds up.","Every offer matches the requested route and date."],"screen":"\u003ch4>Change where you fly to\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>From\u003c/span>\u003cb>DXB\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>To\u003c/span>\u003cspan>\u003cspan class=\"strike\">MCT\u003c/span> \u003cb class=\"hl\">SLL\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Date\u003c/span>\u003cb>14 Dec\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"opt sel\">\u003cb>Economy Comfort\u003c/b>\u003cb>6,887\u003c/b>\u003csmall>DXB → SLL · 14 Dec\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>\u003cdiv class=\"opt\">\u003cb>Flex\u003c/b>\u003cb>3,920\u003c/b>\u003csmall>no penalty\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reshop","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"SLL\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}","response":"{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → SLL, 14 Dec, Economy Comfort (class N)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 3400,\n        \"taxDifference\": 520,\n        \"penalty\": 2967,\n        \"totalPayable\": 6887\n      }\n    }\n    // … more offers\n  ]\n}","checks":["Status code is 200","offers is not empty","Every passenger of the booking is in the request","Every offer matches the requested route and date","modifyPrice parts add up to totalPayable"],"next":"Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."}},{"nm":"Confirm price","ep":"Reprice","say":"\"This one. What is the final amount?\"","req":"Reprice · chosen offer","res":"confirmed price","sys":["Confirms the price of the chosen offer.","Returns an offer that is ready to exchange."],"qa":["The price matches the offer the traveller picked.","Only an offer from this search is accepted."],"screen":"\u003ch4>Review your change\u003c/h4>\u003cdiv class=\"card\">\u003cspan class=\"muted small\">Destination change\u003c/span>\u003cspan>\u003cspan class=\"strike\">MCT\u003c/span> → \u003cb class=\"hl\">SLL\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>Fare difference\u003c/span>\u003cb>3,400\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tax difference\u003c/span>\u003cb>520\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Change penalty\u003c/span>\u003cb>2,967\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>You pay (EGP)\u003c/span>\u003cspan class=\"big\">6,887\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"cta tap\">Confirm change\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reprice","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}","checks":["Status code is 200","Same offer the traveller picked","Price matches the Reshop offer"],"next":"Saved: the new responseId + offerId → sent to Exchange."}},{"nm":"Exchange","ep":"Exchange","say":"\"Change it.\"","req":"Exchange","res":"same booking ref + new tickets","sys":["Issues new tickets for everyone on the booking.","Keeps the booking reference."],"qa":["The booking reference is unchanged.","Every passenger gets a new ticket number.","An offer can be used only once."],"screen":"\u003ch4>Issuing new tickets\u003c/h4>\u003cdiv class=\"bar\">\u003ci>\u003c/i>\u003c/div>\u003cspan class=\"muted\">Exchanging 3 tickets…\u003c/span>\u003cdiv class=\"card late\">\u003cspan class=\"pill\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> New tickets issued\u003c/span>\u003cdiv class=\"row\">\u003cspan>Booking ref\u003c/span>\u003cb class=\"mono\">SAMPLE\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tickets\u003c/span>\u003cb class=\"mono\">•••• 0004–0006\u003c/b>\u003c/div>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Exchange","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}","checks":["Status code is 200","pnr is the same as the booked pnr","One new ticket number per passenger"],"next":"Next: Retrieve the booking with the same pnr."}},{"nm":"See updated trip","ep":"Retrieve","say":"\"Show my booking.\"","req":"Retrieve","res":"updated itinerary","sys":["Returns the booking with the new flight and the new tickets."],"qa":["Only the new flight is listed.","The new tickets can still be cancelled (voided).","Nothing is returned without a valid API key."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card fadeout\">\u003cdiv class=\"row\">\u003cb class=\"strike\">DXB → MCT\u003c/b>\u003cspan class=\"pill amb\">Replaced\u003c/span>\u003c/div>\u003cspan class=\"strike\">14 Dec · Economy (N)\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>\u003cspan class=\"hl\">DXB → SLL\u003c/span>\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan>14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003cspan class=\"muted mono\">Booking ref SAMPLE\u003c/span>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/FlightBooking/Retrieve","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → SLL · 14 Dec · Economy (N) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}","checks":["Status code is 200","Only the new flight is listed","tickets show the new numbers"],"next":"End of the flow: the traveller sees the changed trip."}}]},{"id":"cls","label":"Booking class","sub":"Same flight, higher class","icon":"seat","strip":{"label":"Booking class change","before":["DXB","→","MCT","14 Dec","Economy (N)"],"after":["DXB","→","MCT","14 Dec","Business (I)"],"hot":[4]},"board":{"Route":["DXB-MCT","DXB-MCT"],"Flight date":["14 DEC","14 DEC"],"Booking class":["N ECONOMY","I BUSINESS"]},"steps":[{"nm":"Check","ep":"Eligibility","say":"\"Can I change my flight?\"","req":"Eligibility","res":"isChangeable: yes","sys":["Looks up the ticketed booking by its reference.","Answers whether it can be changed."],"qa":["A ticketed booking gets a yes.","Wrong or missing booking details are refused."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan class=\"muted\">14 Dec · Economy (N) · 2 adults, 1 infant\u003c/span>\u003c/div>\u003cspan class=\"muted small\">What do you want to change?\u003c/span>\u003cdiv class=\"dates\">\u003cspan>DATE\u003c/span>\u003cspan>FROM\u003c/span>\u003cspan>TO\u003c/span>\u003cspan class=\"on\">CLASS\u003c/span>\u003c/div>\u003cdiv class=\"cta tap\">Change flight\u003c/div>\u003cspan class=\"pill late\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> This booking can be changed\u003c/span>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Eligibility","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\"\n}","response":"{\n  \"isChangeable\": true\n}","checks":["Status code is 200","isChangeable is true for a ticketed booking"],"next":"Next: Reshop sends the same booking details plus the same route and date; the traveller picks the higher class from the offers."}},{"nm":"Find new flights","ep":"Reshop","say":"\"Same flight, but in Business.\"","req":"Reshop · higher class + all passengers","res":"offers + change price","sys":["Searches the same route and date for the whole party.","The traveller picks an offer in a higher class; each offer carries its change amount."],"qa":["Every passenger is included, same types and counts.","The amount on each offer adds up.","Only the same or a higher class is offered."],"screen":"\u003ch4>Same flight, pick a class\u003c/h4>\u003cdiv class=\"dates\">\u003cspan>ECONOMY\u003c/span>\u003cspan class=\"on\">BUSINESS\u003c/span>\u003c/div>\u003cspan class=\"pill amb\">Same or higher class only\u003c/span>\u003cdiv class=\"opt\">\u003cb>Economy Flex\u003c/b>\u003cb>1,740\u003c/b>\u003csmall>08:10 · class N\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>\u003cdiv class=\"opt sel\">\u003cb>Business Comfort\u003c/b>\u003cb>13,417\u003c/b>\u003csmall>08:10 · class I\u003c/small>\u003csmall>EGP to pay\u003c/small>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reshop","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"searchCriteria\": [\n    {\n      \"origin\": \"DXB\",\n      \"destination\": \"MCT\",\n      \"date\": \"2026-12-14T00:00:00\"\n    }\n  ],\n  \"passengers\": [\n    { \"passengerTypeCode\": \"ADT\", \"count\": 2 },\n    { \"passengerTypeCode\": \"INF\", \"count\": 1 }\n  ]\n}","response":"{\n  \"responseId\": \"rs-5c1e…\",\n  \"offers\": [\n    {\n      // DXB → MCT, 14 Dec, Business Comfort (class I)\n      \"offerId\": \"OFFER-1\",\n      \"isRepriceRequired\": true,\n      \"modifyPrice\": {\n        \"baseDifference\": 9800,\n        \"taxDifference\": 650,\n        \"penalty\": 2967,\n        \"totalPayable\": 13417\n      }\n    }\n    // … more offers\n  ]\n}","checks":["Status code is 200","offers is not empty","Every passenger of the booking is in the request","Offers include only the same or a higher class","modifyPrice parts add up to totalPayable"],"next":"Saved: responseId + offerId of the offer the traveller picks → sent to Reprice."}},{"nm":"Confirm price","ep":"Reprice","say":"\"This one. What is the final amount?\"","req":"Reprice · chosen offer","res":"confirmed price","sys":["Confirms the price of the chosen offer.","Returns an offer that is ready to exchange."],"qa":["The price matches the offer the traveller picked.","Only an offer from this search is accepted."],"screen":"\u003ch4>Review your change\u003c/h4>\u003cdiv class=\"card\">\u003cspan class=\"muted small\">Booking class change\u003c/span>\u003cspan>\u003cspan class=\"strike\">Economy (N)\u003c/span> → \u003cb class=\"hl\">Business (I)\u003c/b>\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>Fare difference\u003c/span>\u003cb>9,800\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tax difference\u003c/span>\u003cb>650\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Change penalty\u003c/span>\u003cb>2,967\u003c/b>\u003c/div>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cspan>You pay (EGP)\u003c/span>\u003cspan class=\"big\">13,417\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"cta tap\">Confirm change\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Reprice","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"responseId\": \"rp-9a04…\",\n  \"selectedOffer\": {\n    \"offerId\": \"OFFER-1\",\n    \"priceDetails\": { … }\n  }\n}","checks":["Status code is 200","Same offer the traveller picked","Price matches the Reshop offer"],"next":"Saved: the new responseId + offerId → sent to Exchange."}},{"nm":"Exchange","ep":"Exchange","say":"\"Change it.\"","req":"Exchange","res":"same booking ref + new tickets","sys":["Issues new tickets for everyone on the booking.","Keeps the booking reference."],"qa":["The booking reference is unchanged.","Every passenger gets a new ticket number.","An offer can be used only once."],"screen":"\u003ch4>Issuing new tickets\u003c/h4>\u003cdiv class=\"bar\">\u003ci>\u003c/i>\u003c/div>\u003cspan class=\"muted\">Exchanging 3 tickets…\u003c/span>\u003cdiv class=\"card late\">\u003cspan class=\"pill\">\u003csvg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\u003cpath d=\"M5 12l5 5 9-10\"/>\u003c/svg> New tickets issued\u003c/span>\u003cdiv class=\"row\">\u003cspan>Booking ref\u003c/span>\u003cb class=\"mono\">SAMPLE\u003c/b>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Tickets\u003c/span>\u003cb class=\"mono\">•••• 0004–0006\u003c/b>\u003c/div>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/Reissue/Exchange","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"responseId\": \"{{reissueResponseId}}\",\n  \"selectedOfferId\": \"{{reissueOfferId}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"selectedOffer\": { … },\n  \"tickets\": {\n    // one entry per passenger\n    \"…\": { \"ticketNumber\": \"•••• 0004\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0005\", \"ticketStatus\": \"…\" },\n    \"…\": { \"ticketNumber\": \"•••• 0006\", \"ticketStatus\": \"…\" }\n  }\n}","checks":["Status code is 200","pnr is the same as the booked pnr","One new ticket number per passenger"],"next":"Next: Retrieve the booking with the same pnr."}},{"nm":"See updated trip","ep":"Retrieve","say":"\"Show my booking.\"","req":"Retrieve","res":"updated itinerary","sys":["Returns the booking with the new flight and the new tickets."],"qa":["Only the new flight is listed.","The new tickets can still be cancelled (voided).","Nothing is returned without a valid API key."],"screen":"\u003ch4>My trip\u003c/h4>\u003cdiv class=\"card fadeout\">\u003cdiv class=\"row\">\u003cb class=\"strike\">DXB → MCT\u003c/b>\u003cspan class=\"pill amb\">Replaced\u003c/span>\u003c/div>\u003cspan class=\"strike\">14 Dec · Economy (N)\u003c/span>\u003c/div>\u003cdiv class=\"card\">\u003cdiv class=\"row\">\u003cb>DXB → MCT\u003c/b>\u003cspan class=\"pill\">Ticketed\u003c/span>\u003c/div>\u003cspan>14 Dec · \u003cb class=\"hl\">Business (I)\u003c/b> · 2 adults, 1 infant\u003c/span>\u003cspan class=\"muted mono\">Booking ref SAMPLE\u003c/span>\u003c/div>","pm":{"url":"{{baseUrl}}api/v2/FlightBooking/Retrieve","body":"{\n  \"supplier\": \"{{supplier}}\",\n  \"credentialsSelector\": \"{{credentialsSelector}}\",\n  \"pnr\": \"{{pnr}}\",\n  \"gdsPNR\": \"{{gdsPnr}}\",\n  \"bookingToken\": \"{{bookingToken}}\",\n  \"surName\": \"{{surName}}\"\n}","response":"{\n  \"pnr\": \"SAMPLE\",\n  \"tickets\": { /* the 3 new tickets */ },\n  \"journeys\": [ /* DXB → MCT · 14 Dec · Business (I) */ ],\n  \"flightSegments\": [ … ],\n  \"selectedOffer\": { … }\n  // trimmed\n}","checks":["Status code is 200","Only the new flight is listed","tickets show the new numbers"],"next":"End of the flow: the traveller sees the changed trip."}}]}]},"board":{"eyebrow":"What changes, what stays","title":"The booking before and after the exchange","nav":"What changes","lede":"Watch the board flip. It follows the type of change picked in the journey above. The booking reference and the travelling party always stay the same, and every passenger always gets a new ticket number.","beforeLabel":"BEFORE EXCHANGE","afterLabel":"AFTER EXCHANGE","runLabel":"Run the exchange","resetLabel":"Show the original","rows":[{"k":"Booking ref","before":"SAMPLE","after":"SAMPLE","badge":"STAYS","badgeClass":"keep"},{"k":"Passengers","before":"2 ADT 1 INF","after":"2 ADT 1 INF","badge":"WHOLE PARTY","badgeClass":"keep"},{"k":"Route","before":"DXB-MCT","after":"DXB-MCT"},{"k":"Flight date","before":"14 DEC","after":"21 DEC"},{"k":"Booking class","before":"N ECONOMY","after":"N ECONOMY"},{"k":"Ticket numbers","before":"0001 0002 0003","after":"0004 0005 0006","badge":"NEW","badgeClass":"chg"}]},"rules":{"eyebrow":"Agreed rules","title":"What the feature owner decided on 22 Nov","lede":"These four decisions are written into the spec (SPEC §2.16).","cards":[{"anim":"check","title":"Every ticket is changeable, for now","text":"The eligibility check always answers \"yes\" for the three suppliers. Checking the booking's real conditions comes later."},{"anim":"party","title":"The whole party changes together","text":"No passenger split. The new-flight search must list every passenger, with the same types and counts."},{"anim":"lock","lock":["SAMPLE","ticket •••• 0001","ticket •••• 0004"],"title":"Same booking reference","text":"The traveller keeps their booking reference. Only the ticket numbers and the itinerary change."},{"anim":"pay","title":"Payment is outside this scope","text":"How the traveller pays the change amount is not part of this feature's testing. Neither is a separate Re-Issue lookup; Retrieve is used instead."}]},"price":{"eyebrow":"What the traveller pays","title":"Build the change amount yourself","lede":"Switch the fare family and the passenger type to see how the amount is made up. \u003cspan class=\"flag\">To be confirmed\u003c/span> This is how the API returns the price today; the owner has not yet signed off the pricing contract.","toggles":[{"id":"fare","label":"Fare family","options":[["comfort","Economy Comfort"],["flex","Flex"]]},{"id":"pax","label":"Passenger","options":[["adt","Adult"],["chd","Child"],["inf","Infant"]]}],"terms":[{"key":"baseDifference","label":"Fare difference","short":"Fare"},{"key":"taxDifference","label":"Tax difference","short":"Tax"},{"key":"penalty","label":"Change penalty","short":"Penalty"}],"totalKey":"totalPayable","totalLabel":"Traveller pays (EGP)","cases":{"comfort|adt":{"values":[1500,240,2967],"note":"Economy Comfort adds a 2,967 EGP penalty for each adult or child."},"comfort|chd":{"values":[1130,240,2967],"note":"Economy Comfort adds a 2,967 EGP penalty for each adult or child."},"comfort|inf":{"values":[150,0,0],"note":"Infants pay no change penalty on Economy Comfort."},"flex|adt":{"values":[1500,240,0],"note":"Flex fare families carry no change penalty."},"flex|chd":{"values":[1130,240,0],"note":"Flex fare families carry no change penalty."},"flex|inf":{"values":[150,0,0],"note":"Flex fare families carry no change penalty."}},"footnote":"The fare and tax differences are \u003cspan class=\"ex\">example\u003c/span> numbers. The 2,967 EGP penalty, the zero penalty for infants and the no-penalty Flex families were seen on Oman Air on 24 Nov. Amounts are per passenger; the booking total is that amount times the number of passengers."},"scope":{"eyebrow":"Scope and next steps","title":"What we cover, what we don't, and what comes next","labels":{"later":"Later, on your decision"},"in":["The five-step journey on the V2 API","Oman Air, Aegean and AJet","Price breakdown, input checks, security, and the booking before and after","Every test ticket voided the same day"],"later":["Change one passenger's ticket","Split the party into a new, linked booking","Discount rule on the change amount"],"out":["Payment for the change amount","Re-Issue lookup screen","The CORE kick-off","The V1 API, which has no Re-Issue"]},"timeline":[{"k":"Today","b":"Kickoff","t":"Walk through the flow together.","now":true},{"k":"Then","b":"Update the spec","t":"QA writes the answers into SPEC §2.16."},{"k":"Then","b":"Align the checks","t":"Test cases follow the new rules."},{"k":"Then","b":"Add AJet","t":"The third supplier joins the flow."},{"k":"Finally","b":"Sign-off","t":"All three suppliers through the full journey."}]}</script>
+<script>
+/* Feature kickoff renderer. Content comes from feature-data (feature.json); see
+   .claude/Skills/Feature_Kickoff_Pages/references/feature-config.md for the schema. */
+(function(){
+  var F = JSON.parse(document.getElementById('feature-data').textContent);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function restart(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function $(id){ return document.getElementById(id); }
+  var check = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+  var PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+  var ICONS = {
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    takeoff:'<path d="M2 20h20M4 15l5-1 7-6 4-1-1 3-7 5-3 4-2-1 1-3"/>',
+    landing:'<path d="M2 20h20M5 9l4 1 6 5 4 2-1 1-5-1-5-2-3-1-1-4z"/><circle cx="19" cy="6" r="2"/>',
+    seat:'<path d="M6 4v9a3 3 0 0 0 3 3h7M6 13h9l3 7M9 20h6"/>',
+    passenger:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    bag:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
+    dot:'<circle cx="12" cy="12" r="5"/>'
+  };
+  var root = $('kroot'), root2 = $('kroot2'), navItems = [];
+  function head(eyebrow, title, lede){
+    return '<div class="sec-head rv">'+(eyebrow?'<span class="eyebrow">'+esc(eyebrow)+'</span>':'')+'<h2>'+esc(title)+'</h2>'+(lede?'<p class="lede">'+lede+'</p>':'')+'</div>';
+  }
+  function ul(a){ return '<ul>'+(a||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+
+  /* ================= hero + summary ================= */
+  function ticket(t, cls){
+    return '<div class="ticket '+cls+'"><div class="main"><span class="tag">'+esc(t.tag)+'</span>'+
+      '<div class="route">'+esc(t.from)+' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PLANE+'"/></svg> '+esc(t.to)+'</div>'+
+      '<dl class="kv">'+(t.rows||[]).map(function(r){ return '<dt>'+esc(r[0])+'</dt><dd>'+(r[2]?'<span class="same">'+esc(r[1])+'</span>':esc(r[1]))+(r[3]?' '+esc(r[3]):'')+'</dd>'; }).join('')+'</dl></div>'+
+      '<div class="stub">'+(t.stub||[]).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>'+
+      (cls==='t-new'?'<span class="shine" aria-hidden="true"></span>':'')+'</div>';
+  }
+  var H = F.hero;
+  var html = '<header class="hero"'+(H?'':' style="grid-template-columns:1fr"')+'><div class="sky" aria-hidden="true">'+
+    '<span class="cloud" style="top:12%;width:90px;animation-duration:38s"></span><span class="cloud" style="top:58%;width:140px;animation-duration:52s;animation-delay:-20s"></span><span class="cloud" style="top:84%;width:70px;animation-duration:44s;animation-delay:-8s"></span></div>'+
+    '<div style="display:grid;gap:14px">'+(F.eyebrow?'<span class="eyebrow">'+esc(F.eyebrow)+'</span>':'')+
+    '<h1>'+(F.headline||[F.title]).map(function(l){ return '<span class="h1-line">'+esc(l)+'</span>'; }).join('')+'</h1>'+
+    (F.lede?'<p class="lede">'+F.lede+'</p>':'')+'</div>'+
+    (H ? '<div class="tickets" aria-label="'+esc(H.aria||'Illustration')+'">'+ticket(H.before,'t-old')+(H.stamp?'<span class="stamp" aria-hidden="true">'+esc(H.stamp)+'</span>':'')+ticket(H.after,'t-new')+(H.note?'<span class="illus">'+esc(H.note)+'</span>':'')+'</div>' : '')+
+    '</header>';
+  if(F.summary && F.summary.length){
+    html += '<div class="summary" role="list" style="--smn:'+F.summary.length+'">'+F.summary.map(function(s){
+      return '<div role="listitem"><span class="n" data-count="'+(+s.n||0)+'">'+esc(s.n)+'</span><span class="l">'+esc(s.label)+'</span></div>'; }).join('')+'</div>';
+  }
+
+  /* ================= journey ================= */
+  var J = F.journey, VARS = J && J.variants && J.variants.length ? J.variants : null;
+  if(J){
+    navItems.push(['journey', J.nav || 'Journey']);
+    var steps0 = VARS ? VARS[0].steps : J.steps, SN = steps0.length;
+    html += '<section id="journey">'+head(J.eyebrow, J.title, J.lede)+'<div class="flow rv">';
+    if(VARS){
+      html += '<div class="ctype" id="ctype" role="group" aria-label="'+esc(J.variantPrompt||'Type')+'"><span class="k">'+esc(J.variantPrompt||'')+'</span>'+
+        '<div class="ctype-btns" style="--cn:'+Math.min(VARS.length,4)+'">'+VARS.map(function(v,i){
+          return '<button type="button" class="ctb" data-ct="'+esc(v.id)+'" aria-pressed="'+(i===0)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[v.icon]||ICONS.dot)+'</svg><span>'+esc(v.label)+(v.sub?'<small>'+esc(v.sub)+'</small>':'')+'</span></button>'; }).join('')+
+        '</div><div class="cstrip" id="cstrip" aria-live="polite"></div></div>';
+    }
+    var lanes = J.lanes || ['Travel app','Our API','Airline'];
+    html += '<div class="controls"><button class="btn primary" id="play" type="button" aria-pressed="false">Play the journey</button><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next</button><span class="progress" aria-hidden="true"><i id="prog"></i></span></div>'+
+      '<div class="track"><div class="line" id="tline"></div><div class="done" id="done"></div><div class="plane" id="plane" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+PLANE+'"/></svg></div><ul class="stages" id="stages" style="--sn:'+SN+'"></ul></div>'+
+      '<div class="scene"><div><div class="phone" aria-label="Example traveller screen"><div class="screen"><span class="notch" aria-hidden="true"></span><div class="sbar"><span>09:41</span><span>Example screen</span></div><div class="sc" id="sc"></div></div></div></div>'+
+      '<div class="right"><div class="lanes" id="lanes" aria-hidden="true"><div class="nodes">'+
+        '<div class="node app"><span class="nb"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>'+esc(lanes[0])+'</b></div>'+
+        '<div class="node api"><span class="nb"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="8" cy="17" r="1"/></svg></span><b>'+esc(lanes[1])+'</b></div>'+
+        '<div class="node air"><span class="nb"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-2-3-7 2-5-5-2 1 3 6-5 1.5-2-2-1 .5 1 5z"/></svg></span><b>'+esc(lanes[2])+'</b></div>'+
+      '</div><div class="wire"><span class="pkt req" id="pkReq"></span><span class="pkt res" id="pkRes"></span></div></div>'+
+      '<div id="say" class="say" aria-live="polite"></div><div class="facts3" id="facts"></div></div></div>';
+    if(J.postman !== false){
+      var P = J.postman || {}, hdrs = P.headers || [['x-api-key','{{apiKey}}'],['Client-Id','{{clientId}}']];
+      html += '<div class="pm" aria-label="The API request and response for this step, as QA sees it in Postman">'+
+        '<div class="pm-top"><span class="t"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'+esc(P.title||'The same step in Postman: request and response')+'</span><span class="ex">example values · keys hidden</span></div>'+
+        '<div class="pm-body"><aside class="pm-side"><span class="pm-folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'+esc(P.folder||F.title)+'</span><div id="pmList" style="display:grid;gap:2px"></div></aside>'+
+        '<div class="pm-main"><div class="pm-url"><span class="box"><span class="m" id="pmMethod">POST</span><span class="pm-urltext" id="pmUrl"></span></span><button class="pm-send" id="pmSend" type="button">Send</button></div>'+
+        '<div class="pm-pane"><div class="pm-tabs"><span>Params</span><span>Headers ('+hdrs.length+')</span><span class="on">Body</span><span>Tests</span></div>'+
+        '<div class="pm-hdrs">'+hdrs.map(function(h){ return '<span>'+esc(h[0])+'</span><span class="var">'+esc(h[1])+'</span>'; }).join('')+'</div><pre class="pm-code" id="pmReq"></pre></div>'+
+        '<div class="pm-pane"><div class="pm-resbar"><b style="color:var(--ink)">Response</b><span class="pm-status" id="pmStatus"></span><span id="pmMeta"></span></div><pre class="pm-code res" id="pmRes"></pre><div class="pm-checks" id="pmChecks"></div><div class="handoff" id="pmNext"></div></div>'+
+        '</div></div></div>';
+    }
+    html += '</div></section>';
+  }
+
+  /* ================= before / after board ================= */
+  var B = F.board;
+  if(B){
+    navItems.push(['changes', B.nav || 'What changes']);
+    html += '<section id="changes">'+head(B.eyebrow, B.title, B.lede)+'<div class="boardwrap rv" id="board">'+
+      '<div class="bhead"><span class="lbl"><span id="bType">'+esc(B.label || (VARS ? (VARS[0].boardLabel || VARS[0].label.toUpperCase()+' CHANGE') : 'BOOKING'))+'</span> · <span class="ex" style="background:transparent;color:inherit;border:1px solid currentColor">example</span></span><span class="bstate" id="bstate">BEFORE</span></div>'+
+      B.rows.map(function(r,i){
+        var dyn = !r.badge, ch = r.before!==r.after;
+        return '<div class="brow"><span class="k">'+esc(r.k)+'</span><span class="tiles" id="brow-'+i+'" data-before="'+esc(r.before)+'" data-after="'+esc(r.after)+'"></span>'+
+          '<span class="badge '+(dyn ? (ch?'chg':'keep') : (r.badgeClass||'keep'))+'" id="brow-'+i+'B">'+esc(dyn ? (ch?'CHANGES':'STAYS') : r.badge)+'</span></div>'; }).join('')+
+      '<div class="bctrl"><button class="btn" id="flipBtn" type="button">'+esc(B.runLabel||'Run the change')+'</button><button class="btn" id="resetBtn" type="button">'+esc(B.resetLabel||'Show the original')+'</button></div></div></section>';
+  }
+
+  /* ================= rules ================= */
+  var R = F.rules;
+  if(R && R.cards && R.cards.length){
+    navItems.push(['rules', R.nav || 'Rules']);
+    html += '<section id="rules">'+head(R.eyebrow, R.title, R.lede)+'<div class="cards" style="--rc:'+Math.min(R.cards.length,4)+'">'+R.cards.map(function(c){
+      var a = '';
+      if(c.anim==='check') a = '<div class="anim chk" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 13-15"/></svg></div>';
+      else if(c.anim==='party') a = '<div class="anim" aria-hidden="true"><span class="ground"></span><span class="party"><i></i><i></i><i></i></span></div>';
+      else if(c.anim==='lock'){ var L = c.lock || ['REF','value •••• 1','value •••• 2'];
+        a = '<div class="anim" aria-hidden="true"><div class="lockref"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><div>'+esc(L[0])+'</div><div class="roll"><div><span>'+esc(L[1])+'</span><span>'+esc(L[2])+'</span></div></div></div></div></div>'; }
+      else if(c.anim==='pay') a = '<div class="anim pay" aria-hidden="true"><svg viewBox="0 0 52 40"><rect x="4" y="6" width="44" height="28" rx="4"/><path d="M4 14h44"/><path class="slash" d="M6 36 46 4"/></svg></div>';
+      return '<div class="rcard rv">'+a+'<h3>'+esc(c.title)+'</h3><p>'+esc(c.text)+'</p></div>'; }).join('')+'</div></section>';
+  }
+
+  /* ================= price builder ================= */
+  var PR = F.price;
+  if(PR){
+    navItems.push(['price', PR.nav || 'Price']);
+    var segc = ['f','t','p'], swc = ['var(--accent)','var(--accent-2)','var(--amber)'];
+    html += '<section id="price">'+head(PR.eyebrow, PR.title, PR.lede)+'<div class="price rv"><div class="toggles">'+(PR.toggles||[]).map(function(t){
+        return '<div class="tg"><span class="k">'+esc(t.label)+'</span><div class="seg-ctl" data-tg="'+esc(t.id)+'">'+t.options.map(function(o,i){ return '<button type="button" data-v="'+esc(o[0])+'" aria-pressed="'+(i===0)+'">'+esc(o[1])+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>'+
+      '<div class="stackbar" aria-hidden="true">'+PR.terms.map(function(t,i){ return '<span class="sb '+segc[i%3]+'" id="sb'+i+'">'+esc(t.short||t.label)+'</span>'; }).join('')+'</div>'+
+      '<div class="terms">'+PR.terms.map(function(t,i){
+        return (i?'<div class="op" aria-hidden="true">+</div>':'')+'<div class="term" id="tm'+i+'"><span class="k">'+esc(t.key)+'</span><span class="d"><i class="sw" style="background:'+swc[i%3]+'"></i>'+esc(t.label)+'</span><span class="v" id="v'+i+'">0</span></div>'; }).join('')+
+        '<div class="op" aria-hidden="true">=</div><div class="term total"><span class="k">'+esc(PR.totalKey||'total')+'</span><span class="d">'+esc(PR.totalLabel||'Total')+'</span><span class="v" id="vTot">0</span></div></div>'+
+      '<p class="pnote" id="pnote"></p>'+(PR.footnote?'<p class="pnote">'+PR.footnote+'</p>':'')+'</div></section>';
+  }
+  root.innerHTML = html;
+
+  /* ================= scope + timeline (after the results section) ================= */
+  var S = F.scope, TL = F.timeline, h2 = '';
+  if(S || TL){
+    navItems.push(['next', (S && S.nav) || 'Scope & next']);
+    var cols = [['in','var(--good)','In scope'],['later','var(--amber)','Later'],['out','var(--crit)','Out of scope']].filter(function(c){ return S && S[c[0]] && S[c[0]].length; });
+    h2 += '<section id="next">'+head(S && S.eyebrow || 'Scope and next steps', S && S.title || 'What we cover and what comes next', S && S.lede)+
+      (cols.length ? '<div class="scope" style="--scn:'+cols.length+'">'+cols.map(function(c){ return '<div class="rv"><h3><i style="background:'+c[1]+'"></i>'+esc((S.labels||{})[c[0]]||c[2])+'</h3>'+ul(S[c[0]])+'</div>'; }).join('')+'</div>' : '')+
+      (TL && TL.length ? '<div class="timeline" id="timeline" style="--tn:'+TL.length+'"><span class="tl" aria-hidden="true"><i></i></span>'+TL.map(function(t){
+        return '<div class="st'+(t.now?' now':'')+'"><span class="k">'+esc(t.k)+'</span><b>'+esc(t.b)+'</b><span class="muted small">'+esc(t.t)+'</span></div>'; }).join('')+'</div>' : '')+'</section>';
+  }
+  root2.innerHTML = h2;
+
+  /* nav (results link added when the supplier section is on the page) */
+  if($('results')){ var at = navItems.length && navItems[navItems.length-1][0]==='next' ? navItems.length-1 : navItems.length; navItems.splice(at, 0, ['results','Supplier results']); }
+  $('navlist').innerHTML = navItems.map(function(n){ return '<li><a href="#'+n[0]+'">'+esc(n[1])+'</a></li>'; }).join('');
+
+  /* ================= journey behaviour ================= */
+  if(J){
+    var stages = VARS ? VARS[0].steps : J.steps, CT = VARS ? VARS[0].id : null;
+    var RX = /(\{\{[^}]*\}\})|("(?:[^"\\]|\\.)*")(\s*:)?|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
+    function hl(src){
+      return esc(src).replace(RX, function(m, v, str, colon, cm, bool, num){
+        if(v) return '<span class="var">'+v+'</span>';
+        if(str){ var inner = str.replace(/\{\{[^}]*\}\}/g, function(x){ return '<span class="var">'+x+'</span>'; });
+          return colon ? '<span class="k">'+inner+'</span>'+colon : '<span class="s">'+inner+'</span>'; }
+        if(cm) return '<span class="c">'+cm+'</span>';
+        if(bool) return '<span class="b">'+bool+'</span>';
+        if(num) return '<span class="n">'+num+'</span>';
+        return m;
+      });
+    }
+    function hlUrl(u){ return esc(u).replace(/\{\{[^}]*\}\}/g, function(x){ return '<span class="var">'+x+'</span>'; }); }
+    var hasPM = !!$('pmList');
+    var tick3 = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>', arrow = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    var pmToken = 0;
+    if(hasPM){
+      stages.forEach(function(s,i){
+        var b = document.createElement('button'); b.type='button'; b.id='pmi-'+i;
+        b.innerHTML = '<span class="m">'+esc((s.pm&&s.pm.method)||'POST')+'</span>'+esc(s.ep); b.addEventListener('click', function(){ stop(); go(i); });
+        $('pmList').appendChild(b);
+      });
+    }
+    function showRes(d){
+      $('pmStatus').textContent = d.status || '200 OK'; $('pmMeta').textContent = 'Body · JSON';
+      var lines = hl(d.response||'').split('\n');
+      $('pmRes').innerHTML = lines.map(function(l){ return '<span class="ln new">'+(l||' ')+'</span>'; }).join('');
+      if(!reduce) $('pmRes').querySelectorAll('.ln').forEach(function(el,k){ el.style.animationDelay = (k*70)+'ms'; });
+      var base = reduce ? 0 : lines.length*70 + 150;
+      $('pmChecks').innerHTML = (d.checks&&d.checks.length ? '<span class="h">Checks QA runs on this response</span>' : '') + (d.checks||[]).map(function(c,k){
+        return '<span class="ck" style="animation-delay:'+(base + k*220)+'ms">'+tick3+esc(c)+'</span>'; }).join('');
+      $('pmNext').innerHTML = d.next ? arrow + '<span>'+esc(d.next)+'</span>' : '';
+      $('pmNext').style.visibility = d.next ? 'visible' : 'hidden';
+    }
+    function runPM(i){
+      if(!hasPM) return;
+      var d = stages[i].pm || {url:'', body:'', response:''}, my = ++pmToken;
+      for(var j=0;j<stages.length;j++){ var it = $('pmi-'+j); if(it) it.classList.toggle('on', j===i); }
+      $('pmMethod').textContent = d.method || 'POST';
+      $('pmStatus').textContent=''; $('pmMeta').textContent=''; $('pmChecks').innerHTML=''; $('pmNext').style.visibility='hidden'; $('pmSend').classList.remove('press');
+      if(reduce){ $('pmUrl').innerHTML = hlUrl(d.url); $('pmReq').innerHTML = hl(d.body||''); showRes(d); return; }
+      $('pmRes').innerHTML = '<span class="c">Press Send to get a response</span>';
+      var u = 0, r = 0, url = d.url||'', body = d.body||'';
+      (function typeUrl(){
+        if(my!==pmToken) return;
+        u = Math.min(url.length, u+3);
+        $('pmUrl').innerHTML = hlUrl(url.slice(0,u)) + '<span class="caret"></span>';
+        if(u < url.length) return setTimeout(typeUrl, 16);
+        $('pmUrl').innerHTML = hlUrl(url);
+        (function typeBody(){
+          if(my!==pmToken) return;
+          r = Math.min(body.length, r+5);
+          $('pmReq').innerHTML = hl(body.slice(0,r)) + '<span class="caret"></span>';
+          if(r < body.length) return setTimeout(typeBody, 16);
+          $('pmReq').innerHTML = hl(body);
+          setTimeout(function(){
+            if(my!==pmToken) return;
+            $('pmSend').classList.add('press'); setTimeout(function(){ $('pmSend').classList.remove('press'); }, 380);
+            $('pmRes').innerHTML = '<span class="loading"><span class="spin"></span>Sending request…</span>';
+            setTimeout(function(){ if(my===pmToken) showRes(d); }, 950);
+          }, 300);
+        })();
+      })();
+    }
+    if(hasPM) $('pmSend').addEventListener('click', function(){ stop(); runPM(cur); });
+
+    var ulSt = $('stages'), sc = $('sc'), facts = $('facts'), say = $('say');
+    var plane = $('plane'), done = $('done'), lanesEl = $('lanes'), pkReq = $('pkReq'), pkRes = $('pkRes'), prog = $('prog');
+    var cur = 0, timer = null, STEP = J.stepMs || 8000, N = stages.length;
+    $('tline').style.left = (50/N)+'%'; $('tline').style.right = (50/N)+'%'; done.style.left = (50/N)+'%';
+    stages.forEach(function(s,i){
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type='button'; b.className='stage'; b.id='stage-'+i;
+      b.innerHTML = '<span class="dot">'+(i+1)+'</span><span class="nm">'+esc(s.nm)+'</span><span class="ep">'+esc(s.ep)+'</span>';
+      b.addEventListener('click', function(){ stop(); go(i); });
+      li.appendChild(b); ulSt.appendChild(li);
+    });
+    function go(i){
+      cur = i; var s = stages[i];
+      plane.style.left = ((i+0.5)/N*100)+'%'; done.style.width = (i/N*100)+'%';
+      plane.classList.add('moving'); setTimeout(function(){ plane.classList.remove('moving'); }, 1000);
+      stages.forEach(function(_,j){ var el=$('stage-'+j); el.classList.toggle('active',j===i); el.classList.toggle('passed',j<i); el.setAttribute('aria-current', j===i?'step':'false'); });
+      sc.innerHTML = s.screen || '';
+      say.textContent = s.say || '';
+      facts.innerHTML = '<div><h3>'+esc((J.apiLabel||'Our API')+' · '+s.ep)+'</h3>'+ul(s.sys)+'</div><div><h3>What QA checks</h3>'+ul(s.qa)+'</div>';
+      pkReq.textContent = s.req || s.ep; pkRes.textContent = s.res || 'response';
+      if(!reduce){ restart(lanesEl,'go'); restart(facts,'swap'); }
+      runPM(i);
+    }
+    var playBtn = $('play');
+    function tick(){ prog.style.setProperty('--dur', STEP+'ms'); restart(prog,'run'); }
+    function stop(){ if(timer){clearInterval(timer); timer=null;} prog.classList.remove('run'); playBtn.textContent='Play the journey'; playBtn.setAttribute('aria-pressed','false'); }
+    function play(){
+      if(cur===stages.length-1) go(0);
+      playBtn.textContent='Pause'; playBtn.setAttribute('aria-pressed','true'); tick();
+      timer = setInterval(function(){ if(cur>=stages.length-1){ stop(); return; } go(cur+1); tick(); }, STEP);
+    }
+    playBtn.addEventListener('click', function(){ timer ? stop() : play(); });
+    $('prev').addEventListener('click', function(){ stop(); go(Math.max(0,cur-1)); });
+    $('next').addEventListener('click', function(){ stop(); go(Math.min(stages.length-1,cur+1)); });
+
+    if(VARS){
+      var ctBox = $('ctype'), cstrip = $('cstrip');
+      var drawStrip = function(v){
+        var s = v.strip; if(!s){ cstrip.hidden = true; return; } cstrip.hidden = false;
+        var hot = s.hot || [];
+        function toks(a){ return a.map(function(x,k){ return x==='→' ? '<span class="tk ar">→</span>' : '<span class="tk'+(hot.indexOf(k)>=0?' hot':'')+'">'+esc(x)+'</span>'; }).join(''); }
+        cstrip.innerHTML = '<span class="lbl">'+esc(s.label||v.label)+'</span><span class="seg old">'+toks(s.before)+'</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="seg new">'+toks(s.after)+'</span>';
+        if(!reduce) restart(cstrip,'go');
+      };
+      var setType = function(id, autoplay){
+        var v = VARS.filter(function(x){ return x.id===id; })[0]; if(!v) return;
+        CT = id; stages = v.steps;
+        ctBox.querySelectorAll('[data-ct]').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.ct===id ? 'true' : 'false'); });
+        drawStrip(v); if(boardFor) boardFor(v);
+        stop(); go(0); if(autoplay) play();
+      };
+      ctBox.addEventListener('click', function(e){ var b = e.target.closest('[data-ct]'); if(b) setType(b.dataset.ct, true); });
+      drawStrip(VARS[0]);
+    }
+    go(0);
+  }
+
+  /* ================= board behaviour ================= */
+  var boardFor = null, setBoard = null, boardState = 'before';
+  if(B){
+    var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    var paint = function(el, txt){ el.innerHTML = String(txt).split('').map(function(c){ return c===' ' ? '<i class="sp"> </i>' : '<i>'+esc(c)+'</i>'; }).join(''); };
+    var flap = function(el, target, delay){
+      target = String(target);
+      if(reduce){ paint(el,target); return; }
+      var frame = 0; clearInterval(el._t);
+      setTimeout(function(){
+        el._t = setInterval(function(){
+          frame++; var out='';
+          for(var i=0;i<target.length;i++){ var c = target[i]; out += (c===' ' || frame >= 4 + i*2) ? c : CH[(Math.random()*CH.length)|0]; }
+          paint(el,out);
+          if(frame >= 4 + target.length*2){ clearInterval(el._t); paint(el,target); }
+        }, 55);
+      }, delay||0);
+    };
+    var tiles = document.querySelectorAll('#board .tiles'), bstate = $('bstate');
+    tiles.forEach(function(t){ paint(t, t.dataset.before); });
+    setBoard = function(to){
+      boardState = to;
+      bstate.textContent = to==='after' ? (B.afterLabel||'AFTER') : (B.beforeLabel||'BEFORE');
+      tiles.forEach(function(t,k){ flap(t, t.dataset[to], k*140); });
+      document.querySelectorAll('#board .badge').forEach(function(b){ if(!reduce) restart(b,'pulse'); });
+    };
+    bstate.textContent = B.beforeLabel || 'BEFORE';
+    boardFor = function(v){
+      var ov = v.board || {};
+      B.rows.forEach(function(r,i){
+        var pair = ov[r.k]; if(!pair) return;
+        var el = $('brow-'+i), bd = $('brow-'+i+'B'); el.dataset.before = pair[0]; el.dataset.after = pair[1];
+        if(!r.badge){ var ch = pair[0]!==pair[1]; bd.textContent = ch?'CHANGES':'STAYS'; bd.className = 'badge '+(ch?'chg':'keep'); }
+      });
+      $('bType').textContent = v.boardLabel || v.label.toUpperCase()+' CHANGE';
+      if(boardState==='after') setBoard('after'); else tiles.forEach(function(x){ paint(x, x.dataset.before); });
+    };
+    if(VARS) boardFor(VARS[0]);
+    $('flipBtn').addEventListener('click', function(){ setBoard('after'); });
+    $('resetBtn').addEventListener('click', function(){ setBoard('before'); });
+  }
+
+  /* ================= price behaviour ================= */
+  if(PR){
+    var sel = {}; (PR.toggles||[]).forEach(function(t){ sel[t.id] = t.options[0][0]; });
+    var shown = {};
+    var fmt = function(n){ return Math.round(n).toLocaleString('en-US'); };
+    var countTo = function(id, to){
+      var el = $(id), from = shown[id] || 0; shown[id] = to;
+      if(reduce || from===to){ el.textContent = fmt(to); return; }
+      var t0 = null;
+      requestAnimationFrame(function step(ts){ if(!t0) t0 = ts; var k = Math.min(1,(ts-t0)/700), e = 1-Math.pow(1-k,3); el.textContent = fmt(from + (to-from)*e); if(k<1) requestAnimationFrame(step); });
+    };
+    var price = function(){
+      var key = (PR.toggles||[]).map(function(t){ return sel[t.id]; }).join('|');
+      var c = PR.cases[key] || {values: PR.terms.map(function(){ return 0; }), note:''};
+      var tot = 0;
+      c.values.forEach(function(v,i){
+        tot += v; countTo('v'+i, v);
+        var sb = $('sb'+i); sb.style.flexGrow = Math.max(v, 0.0001); sb.style.opacity = v ? 1 : 0;
+        $('tm'+i).classList.toggle('zero', !v);
+      });
+      countTo('vTot', tot);
+      $('pnote').textContent = c.note || '';
+    };
+    document.querySelectorAll('#price [data-tg]').forEach(function(box){
+      box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+        box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x===b ? 'true':'false'); });
+        sel[box.dataset.tg] = b.dataset.v; price(); });
+    });
+    price();
+  }
+
+  /* ================= count-ups, reveals, nav highlight ================= */
+  function countUp(el){
+    var to = +el.dataset.count; if(reduce || !to) return;
+    var t0=null; requestAnimationFrame(function st(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/900); el.textContent = Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(st); else el.textContent = to; });
+  }
+  if('IntersectionObserver' in window){
+    var once = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var el = e.target; once.unobserve(el);
+        if(el.id==='board' && setBoard){ setTimeout(function(){ if(boardState==='before') setBoard('after'); }, 700); }
+        else if(el.classList.contains('summary')){ el.querySelectorAll('[data-count]').forEach(countUp); }
+        el.classList.add('in');
+      });
+    }, {rootMargin:'0px 0px -12% 0px', threshold:0});
+    document.querySelectorAll('.rv, #timeline, .summary').forEach(function(el){ once.observe(el); });
+    var links = {}; document.querySelectorAll('#navlist a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ Object.keys(links).forEach(function(k){ links[k].classList.toggle('on', k===e.target.id); }); } });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ spy.observe(s); });
+  }
+})();
+</script>
+<!--SP-JS-START-->
+<script id="sp-data" type="application/json">{"feature":"Re-Issue","bugTracker":"Azure DevOps","casesLabel":"TestCases/Reissue","order":["Positive","Negative","Boundary","Validation","Business_Rule","Security","Integration","Regression","Price"],"desc":{"Positive":"Happy path end to end","Negative":"Wrong bookings, used offers, supplier errors","Boundary":"Dates, passenger counts, limits","Validation":"Bad or missing input","Business_Rule":"Owner rules, fare families","Security":"API key and data exposure","Integration":"Steps hand data to each other","Regression":"Existing booking features","Price":"Change amount and breakdown"},"steps":["Eligibility","Reshop","Reprice","Exchange","Retrieve"],"chips":[["Host","supplier-integration-uat"],["Selector","EGY"],["API","V2"]],"pending":13,"criticalMeaning":"These charge the traveller the wrong amount, offer or issue the wrong flight, expose booking data, or stop the change from completing.","severityRule":"Critical = the traveller is charged the wrong amount, is offered or issued the wrong flight, booking data is exposed, or the change cannot be completed. Major = the response is wrong or incomplete but the change still works. Minor = error wording, missing fields or input checks.","generated":"2026-11-30T12:23:38.567Z","names":{"OmanAirV17":"Oman Air","AegeanV21":"Aegean"},"suppliers":{"OmanAirV17":{"runLabel":"23-24 Nov 2026, 6 category runs (Postman MCP)","chips":null,"logs":["NDC_Integration/Artifacts/Logs/20261123-100445_OmanAirV17-EGY-Reissue-Positive-PM-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261123-103547_OmanAirV17-EGY-Reissue-Boundary-PM-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261123-110611_OmanAirV17-EGY-Reissue-Business_Rule-PM-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261123-114001_OmanAirV17-EGY-Reissue-Int_Val_Neg-PM-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261123-123638_OmanAirV17-EGY-Reissue-Sec_Reg-PM-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261124-082738_OmanAirV17-EGY-Reissue-Price-PM-supplier-integration-uat.jsonl"],"bugSheet":"Resources/Re-Issue_Feature/BugsReports/OmainAirV17_BugReport.xlsx","categories":{"Positive":{"suite":18,"run":18,"PASS":18,"FAIL":0,"BLOCKED":0},"Negative":{"suite":28,"run":28,"PASS":24,"FAIL":2,"BLOCKED":2},"Boundary":{"suite":15,"run":15,"PASS":13,"FAIL":1,"BLOCKED":1},"Validation":{"suite":36,"run":36,"PASS":34,"FAIL":2,"BLOCKED":0},"Business_Rule":{"suite":14,"run":14,"PASS":11,"FAIL":2,"BLOCKED":1},"Security":{"suite":18,"run":18,"PASS":15,"FAIL":2,"BLOCKED":1},"Integration":{"suite":16,"run":16,"PASS":12,"FAIL":2,"BLOCKED":2},"Regression":{"suite":9,"run":9,"PASS":7,"FAIL":1,"BLOCKED":1},"Price":{"suite":22,"run":22,"PASS":15,"FAIL":7,"BLOCKED":0}},"totals":{"run":176,"PASS":149,"FAIL":19,"BLOCKED":8},"unmapped":["TC-CAPCHECK-AEGEANV21-POS-01","TC-CAPCHECK-AJET-POS-01"],"bugs":[{"id":"68363","title":"[V2][OmanAirV17][Re-Issue][Eligibility] – Missing XXTransactionResponse When PNR and GDS PNR Are Invalid","state":"Closed","endpoint":"Eligibility","sev":"Minor","sevFrom":"qa"},{"id":"68540","title":"[V2][OmanAirV17][Re-Issue][Exchange] – voidCapability Is Missing from Exchange Response","state":"Pending","endpoint":"Exchange","sev":"Major","sevFrom":"qa"},{"id":"68542","title":"[V2][OmanAirV17][Re-Issue][Exchange] – creationDate and ticketingDate Are Missing from Exchange Response","state":"Closed","endpoint":"Exchange","sev":"Minor","sevFrom":"qa"},{"id":"68543","title":"[V2][OmanAirV17][Re-Issue] – Currency Mismatch Between Book and Exchange Responses Using EGY Credentials","state":"Closed","endpoint":"Re-Issue (general)","sev":"Critical","sevFrom":"qa","detail":{"plain":"Book and Exchange return amounts in different currencies when the EGY credentials are used.","why":"Money. The change amount is not in the same currency as the original booking, so the traveller can be shown or charged the wrong amount.","source":"title"}},{"id":"68545","title":"[V2][OmanAirV17][Re-Issue][Exchange] – Missing Reference for Baggage Key F1_S3_TF in Exchange Response","state":"Closed","endpoint":"Exchange","sev":"Major","sevFrom":"qa"},{"id":"68613","title":"[V2][OmanAirV17][Re-Issue][Reshop] – Incorrect Error Response for Unsupported Search Criteria","state":"Closed","endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"68621","title":"[V2][OmanAirV17][Re-Issue][Reshop] – Invalid Origin Returns Generic Error Instead of Empty Results","state":"Closed","endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"68627","title":"[V2][OmanAirV17][Retrieve] – voidCapability Returned Incorrect Value (None) on Reissued Booking That Can Be Voided","state":"Pending","endpoint":"Retrieve","sev":"Major","sevFrom":"qa"},{"id":"68628","title":"[V2][OmanAirV17][Reshop] – modifyPrice baseDifference + taxDifference Off by 1 EGP from totalPayableWithoutPenalty","state":"Active","endpoint":"Reshop","sev":"Major","sevFrom":"qa"},{"id":"68700","title":"[V2][OmanAirV17][Re-Issue][RePrice] – Incorrect totalTaxAmount Calculation in Response","state":"New","endpoint":"Reprice","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reprice returns a wrong totalTaxAmount.","why":"Money. Reprice confirms the final price before the exchange, so a wrong tax total means a wrong amount to pay.","source":"title"}},{"id":"68757","title":"[V2][OmanAirV17][Reshop] – offers[].priceDetails Returned Incorrect Value (Differs from V2 Search Price for Same Flight)","state":"Closed","endpoint":"Reshop","sev":"Major","sevFrom":"qa"},{"id":"68830","title":"[V2][OmainAir][REISSUE EXCHANGE] – [TC-4 - New Ticket Numbers Unique and Different Fr Returned as Null in REISSUE EXCHANGE Response","state":"Closed","endpoint":"Exchange","sev":"Critical","sevFrom":"qa","detail":{"plain":"Exchange returns null where the new, unique ticket numbers should be.","why":"Wrong ticket. The traveller gets no ticket number for the new flight.","source":"title"}},{"id":"68863","title":"[V2][OmainAir][RETRIEVE AFTER REISSUE] Time Zone format","state":"Closed","endpoint":"Retrieve","sev":"Minor","sevFrom":"qa"},{"id":"68865","title":"[V2][OmainAir][REISSUE RESHOP] – [TC-4 - Offers Match Requested Route and Date (TC- Returned as Null in REISSUE RESHOP Response","state":"Active","endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop returns null where offers for the requested route and date were expected.","why":"Wrong or no flight. The traveller cannot be offered the flight they asked for.","source":"title","testcase":{"id":"TC-RESHOP-VAL-11","label":"Closest test case in our suite (the bug title names its own \"TC-4\")","title":"Verify every offer matches the requested origin, destination and date.","steps":["POST Reshop.","For every offer compare first departure and last arrival airports and the departure date with the request."],"expected":"Every offer departs from the requested origin on the requested date and arrives at the requested destination.","rule":"INFERRED (request/response consistency, SPEC §7.11)"}}},{"id":"69240","title":"[V2][OmanAirV17][Reshop] – Reshop rulesAndPenalties Has No Exchange Penalty Text or Amount","state":"Closed","endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"69241","title":"[V2][OmanAirV17][Reshop] – Reshop modifyPrice.taxDifference Equals the Full New Tax Instead of the Difference","state":"Closed","endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop's tax difference is the full new tax instead of the difference between new and old taxes.","why":"Money. The traveller pays the taxes again on a change.","source":"report","file":"NDC_Integration/Artifacts/BugReports/20261125-163132_OmanAirV17-EGY-Retest-of-Aegean-bugs-supplier-integration-uat/BUG-10_Reshop_modifyPricetaxDifference/","description":"Same defect as the Aegean report (taxDifference), retested on Oman Air on 25 Nov 2026, and it reproduces. Affected test case: TC-RESHOP-BIZ-06.","steps":["Search, FareConfirm, AddPassenger, Book and Retrieve a booking (1 adult, DXB → MCT, about 30 days out).","Run Reshop on that booking.","Read modifyPrice on the first offer."],"actual":"The check on modifyPrice.taxesAndFees failed: the sum was 0 instead of minus the original tax total (−4,204 EGP).","expected":"taxDifference = new tax − original tax; taxesAndFees = the original taxes credited as negative amounts; an equal-fare change charges only the penalty.","impact":"The customer is charged the taxes again on a reissue."}},{"id":"69242","title":"[V2][OmanAirV17][Exchange] – Exchange priceDetails Does Not Reconcile: totalAmount Includes the Penalty, per-Passenger Amounts Do Not Add Up","state":"Closed","endpoint":"Exchange","sev":"Major","sevFrom":"qa"}],"bySev":{"Minor":6,"Major":6,"Critical":5},"byState":{"Closed":12,"Pending":2,"Active":2,"New":1},"byEp":{"Eligibility":1,"Exchange":5,"Re-Issue (general)":1,"Reshop":7,"Retrieve":2,"Reprice":1},"sevSource":"qa","sevOverrides":0},"AegeanV21":{"runLabel":"25-26 Nov 2026, full suite in 3 rounds","chips":null,"logs":["NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-Round2-supplier-integration-uat.jsonl","NDC_Integration/Artifacts/Logs/20261125-124631_AegeanV21-EGY-Reissue-All-Round3-supplier-integration-uat.jsonl"],"bugSheet":"Resources/Re-Issue_Feature/BugsReports/AgeanV21_BugsReprt.xlsx","categories":{"Positive":{"suite":18,"run":18,"PASS":16,"FAIL":2,"BLOCKED":0},"Negative":{"suite":28,"run":28,"PASS":25,"FAIL":2,"BLOCKED":1},"Boundary":{"suite":15,"run":15,"PASS":14,"FAIL":1,"BLOCKED":0},"Validation":{"suite":36,"run":36,"PASS":30,"FAIL":5,"BLOCKED":1},"Business_Rule":{"suite":14,"run":14,"PASS":8,"FAIL":3,"BLOCKED":3},"Security":{"suite":18,"run":18,"PASS":17,"FAIL":1,"BLOCKED":0},"Integration":{"suite":16,"run":16,"PASS":9,"FAIL":5,"BLOCKED":2},"Regression":{"suite":9,"run":9,"PASS":9,"FAIL":0,"BLOCKED":0},"Price":{"suite":22,"run":22,"PASS":13,"FAIL":6,"BLOCKED":3}},"totals":{"run":176,"PASS":141,"FAIL":25,"BLOCKED":10},"unmapped":[],"bugs":[{"id":"69212","title":"[V2][Aegean][RETRIEVE AFTER REISSUE] – The itinerary after the Exchange is not the one the reissue requested (TC-RETRIEVE-POS-01)","state":null,"endpoint":"Retrieve","sev":"Critical","sevFrom":"qa","detail":{"plain":"After the Exchange, Retrieve shows an itinerary that is not the one the reissue asked for.","why":"Wrong flight. The booking does not show the flight the traveller changed to.","source":"testcase","testcase":{"id":"TC-RETRIEVE-POS-01","label":"Test case named in the bug title","title":"Verify Retrieve after Exchange shows the reissued itinerary and the tickets returned by Exchange.","steps":["POST api/v2/FlightBooking/Retrieve.","Compare the itinerary with the Reprice selectedOffer and the tickets with the Exchange tickets."],"expected":"HTTP 200; pnr equals the booked pnr; segments are the new date and route; ticket numbers equal those returned by Exchange.","rule":"SPEC §2.16 (Retrieve on that PNR shows the reissued itinerary and tickets)"}}},{"id":"69213","title":"[V2][Aegean][REISSUE RESHOP] – Reshop offers do not match the requested route and date (TC-RESHOP-VAL-11)","state":null,"endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop returns offers whose route or date differ from the ones requested.","why":"Wrong flight. The traveller can be offered, and sold, a flight they did not ask for.","source":"testcase","testcase":{"id":"TC-RESHOP-VAL-11","label":"Test case named in the bug title","title":"Verify every offer matches the requested origin, destination and date.","steps":["POST Reshop.","For every offer compare first departure and last arrival airports and the departure date with the request."],"expected":"Every offer departs from the requested origin on the requested date and arrives at the requested destination.","rule":"INFERRED (request/response consistency, SPEC §7.11)"}}},{"id":"69252","title":"[V2][AegeanV21][Re-Issue][Exchange] – REISSUE_PAYMENT_FAILED Due to Already Ticketed OrderItem","state":null,"endpoint":"Exchange","sev":"Critical","sevFrom":"qa","detail":{"plain":"Exchange fails with REISSUE_PAYMENT_FAILED because the order item is already ticketed.","why":"The change cannot be completed. The last step of the reissue fails.","source":"title"}},{"id":"69255","title":"[V2][Aegean][REISSUE RESHOP] – An offer with the same fare as the booking charges more than the change penalty (TC-RESHOP-BIZ-10)","state":null,"endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"On an equal-fare date change, Reshop asks the traveller to pay more than the change penalty.","why":"Money. Overcharge of 2,235.8 EGP on a change that has no fare difference.","source":"report","file":"NDC_Integration/Artifacts/BugReports/20261126-111433_AegeanV21-EGY-Retest-RESHOP-BIZ-10-equalfare-supplier-integration-uat/BUG-01_Reshop_modifyPricetotalPayable/","description":"A Reshop offer whose total equals the original booking total (a date change to an equal fare) must charge only the change penalty. On AegeanV21 baseDifference and taxDifference are 0, but totalPayableWithoutPenalty is 2,235.8 EGP and totalPayable is 5,765.8 EGP instead of the 3,530 EGP penalty. Affected test case: TC-RESHOP-BIZ-10. The rule is INFERRED (test design, not SPEC §2.16).","steps":["Search CAI → ATH for 27 Dec 2026, 1 adult; pick the cheapest offer (total 5,800.8 EGP).","FareConfirm, AddPassengerDetails, Book.","Retrieve: ticketed, total 5,800.8 (base 3,565, tax 2,235.8).","Reissue Eligibility (isChangeable true).","Reissue Reshop CAI → ATH for 26 Dec 2026, 1 adult.","Read modifyPrice on the offers whose total equals 5,800.8."],"actual":"baseDifference 0 · taxDifference 0 · totalPayableWithoutPenalty 2,235.8 · penalty 3,530 · totalPayable 5,765.8","expected":"baseDifference 0 · taxDifference 0 · totalPayableWithoutPenalty 0 · penalty 3,530 · totalPayable 3,530","impact":"On a same-fare date change the customer is quoted 5,765.8 EGP instead of the 3,530 EGP penalty, an overcharge of 2,235.8 EGP (the amount of the original tax)."}},{"id":"69257","title":"[V2][Aegean][RETRIEVE AFTER REISSUE] – The Retrieve price breakdown does not reconcile after a reissue (TC-RETRIEVE-BIZ-04)","state":null,"endpoint":"Retrieve","sev":"Major","sevFrom":"qa"},{"id":"68772","title":"[V2][AegeanV21][Re-Issue][Reshop] – Empty rulesAndPenalties in Response","state":null,"endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"68773","title":"[V2][AegeanV21][Re-Issue][Reshop] – Null Baggage Details in Response","state":null,"endpoint":"Reshop","sev":"Major","sevFrom":"qa"},{"id":"68774","title":"[V2][AegeanV21][Re-Issue][Reshop] – Incorrect isRepriceRequired Value in Response","state":null,"endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"68775","title":"[V2][AegeanV21][Re-Issue][Exchange] – Incorrect ticketStatus Value in Response","state":null,"endpoint":"Exchange","sev":"Major","sevFrom":"qa"},{"id":"68777","title":"[V2][AegeanV21][Re-Issue][Exchange] – Unexpected Additional Flight Segment Returned in Exchange Response","state":null,"endpoint":"Exchange","sev":"Major","sevFrom":"qa"},{"id":"68781","title":"[V2][AegeanV21][Re-Issue][Retrieve] – Incorrect Passenger Reference and Null CarrierCode After Exchange","state":null,"endpoint":"Retrieve","sev":"Major","sevFrom":"qa"},{"id":"68784","title":"[V2][AegeanV21][Re-Issue][Exchange] – Missing creationDate and ticketingDate in Response","state":null,"endpoint":"Exchange","sev":"Minor","sevFrom":"qa"},{"id":"68794","title":"[V2][AegeanV21][Re-Issue][Reshop] – BUSINESS_CONFLICT Error When Searching for Alternative Flights","state":null,"endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop answers with a BUSINESS_CONFLICT error when searching for alternative flights.","why":"The change cannot be completed. No new flights can be found.","source":"title"}},{"id":"68818","title":"[V2][AegeanV21][Book] – Booking Request Fails with Invalid or Expired Offer Error","state":null,"endpoint":"Book","sev":"Major","sevFrom":"qa"},{"id":"69060","title":"[V2][AegeanV21][Re-Issue][Eligibility] – API Returns 404 Not Found When Executing Eligibility Request","state":null,"endpoint":"Eligibility","sev":"Critical","sevFrom":"qa","detail":{"plain":"Eligibility answers 404 Not Found.","why":"The change cannot be completed. The first step of the reissue fails.","source":"title","caveat":"On 25 Nov 2026, between about 09:45 and 12:40 UTC, QA saw every Re-Issue route answer 404 while the host was unstable. This bug may come from that outage. Check it before treating it as a product defect."}},{"id":"69129","title":"[V2][AegeanV21][Eligibility] – Inactive or Unknown credentialsSelector Returns 409 \"Secured Order - Unable to grant access\" Instead of 400","state":null,"endpoint":"Eligibility","sev":"Minor","sevFrom":"qa"},{"id":"69131","title":"[V2][AegeanV21][Reshop] – Reshop With Lowercase Airport Codes Returns 409 \"temporarily unable to retrieve brands\"","state":null,"endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"69132","title":"[V2][AegeanV21][Reshop] – Reshop rulesAndPenalties Has No Exchange Penalty Text or Amount","state":null,"endpoint":"Reshop","sev":"Minor","sevFrom":"qa"},{"id":"69134","title":"[V2][AegeanV21][Reshop] – Reshop modifyPrice.taxDifference Equals the Full New Tax Instead of the Difference","state":null,"endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop's tax difference is the full new tax instead of the difference between new and old taxes.","why":"Money. The traveller pays the taxes again on a change.","source":"report","file":"NDC_Integration/Artifacts/BugReports/20261125-124631_AegeanV21-EGY-Reissue-All-supplier-integration-uat/BUG-10_Reshop_modifyPricetaxDifference/","description":"For a same-tax reissue (original tax 2,239.8 EGP, new fare tax 2,239.8 EGP) modifyPrice.taxDifference is 2,239.8 and taxesAndFees lists the new taxes as positive amounts. An equal-fare change shows baseDifference 0, taxDifference 2,239.8 and totalPayable 2,239.8, although the penalty is 0. Affected test cases: TC-RESHOP-BIZ-06, TC-RESHOP-BIZ-08, TC-RESHOP-BIZ-10.","steps":["Search, FareConfirm, AddPassenger, Book and Retrieve a booking (1 adult, CAI → ATH, about 30 days out).","Run Reshop on that booking.","Read modifyPrice on an offer with the same taxes."],"actual":"taxDifference = the full new tax (2,239.8); taxesAndFees are positive (sum 2,239.8).","expected":"taxDifference = new tax − original tax (0 here); taxesAndFees = the original taxes credited as negatives; an equal-fare change charges only the penalty.","impact":"The customer is charged the taxes again on a reissue."}},{"id":"69136","title":"[V2][AegeanV21][Retrieve] – Retrieve Returns Booking Data Without a Valid x-api-key","state":null,"endpoint":"Retrieve","sev":"Critical","sevFrom":"qa","detail":{"plain":"Retrieve returns the full booking even without a valid API key.","why":"Booking data exposed. Passenger and ticket data can be read without logging in.","source":"report","file":"NDC_Integration/Artifacts/BugReports/20261125-124631_AegeanV21-EGY-Reissue-All-supplier-integration-uat/BUG-02_Retrieve_xapikeyauthentication/","description":"V2 Retrieve answers HTTP 200 with the full booking (pnr, gdsPNR, bookingToken, tickets, passengers) when the x-api-key header is missing and when it has an invalid value. Affected test case: TC-RETRIEVE-SEC-01.","steps":["Search, FareConfirm, AddPassenger, Book and Retrieve a booking.","Reshop, Reprice and Exchange it.","Call Retrieve with no x-api-key header.","Call Retrieve with an invalid x-api-key."],"actual":"No x-api-key: HTTP 200 with the booking. Invalid x-api-key: HTTP 200 with the booking.","expected":"HTTP 401 and no booking data in both cases (the other Re-Issue endpoints return 401).","impact":"Anyone who knows a booking's pnr, gdsPNR and bookingToken can read it, including passenger and ticket data, without authenticating."}},{"id":"69165","title":"[V2][AegeanV21][Retrieve] – Retrieve After Exchange Still Lists the Original Segment Next to the Reissued One","state":null,"endpoint":"Retrieve","sev":"Major","sevFrom":"qa"},{"id":"69173","title":"[V2][AegeanV21][Exchange] – Exchange priceDetails Does Not Reconcile: totalAmount Includes the Penalty, per-Passenger Amounts Do Not Add Up","state":null,"endpoint":"Exchange","sev":"Major","sevFrom":"qa"},{"id":"69178","title":"[V2][Aegean][REISSUE RESHOP] – baseDifference / taxDifference are not the new offer price minus the original booking price (TC-RESHOP-BIZ-08)","state":null,"endpoint":"Reshop","sev":"Critical","sevFrom":"qa","detail":{"plain":"Reshop's baseDifference and taxDifference are not the new offer price minus the original booking price.","why":"Money. The change amount is built from these two numbers.","source":"testcase","testcase":{"id":"TC-RESHOP-BIZ-08","label":"Test case named in the bug title","title":"Verify baseDifference and taxDifference equal the new offer price minus the original booking price.","steps":["Retrieve the booking (original totalBaseAmount and totalTaxAmount).","Eligibility.","Reshop.","Pick an offer in the same fare family with a different total.","Compute new base − original base and new tax − original tax.","Compare with modifyPrice.baseDifference and taxDifference."],"expected":"baseDifference = new base − original base and taxDifference = new tax − original tax (or 0 when the new fare is lower).","rule":"INFERRED (the fare-difference rule is not stated in SPEC §2.16)"}}},{"id":"69183","title":"[V2][Aegean][RETRIEVE AFTER REISSUE] – An original ticket is still listed after the Exchange (TC-RETRIEVE-BIZ-02)","state":null,"endpoint":"Retrieve","sev":"Major","sevFrom":"qa"}],"bySev":{"Critical":9,"Major":9,"Minor":6},"byState":{},"byEp":{"Retrieve":6,"Reshop":10,"Exchange":5,"Book":1,"Eligibility":2},"sevSource":"qa","sevOverrides":0}}}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('sp-data').textContent);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var ORDER = D.order, DESC = D.desc || {}, STEPS = D.steps || [];
+  var ACC = {}; Object.keys(D.suppliers).forEach(function(k,i){ ACC[k] = String(i % 6); });
+  function catName(c){ return String(c).replace(/_/g,' '); }
+  var OPEN = {New:1,Active:1,Pending:1};
+  var tri='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 10H1z"/></svg>', dia='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 6 6 11 1 6z"/></svg>', cir='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>';
+  var ICON = {Critical:tri, Major:dia, Minor:cir};
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var PLANE = '<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+  function sevChip(s){ return '<span class="sp-sev '+s+'">'+(ICON[s]||'')+s+'</span>'; }
+  function stChip(s){ return s ? '<span class="sp-st '+(OPEN[s]?'open':'closed')+'">'+esc(s)+'</span>' : ''; }
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+  function countUp(el, to, suffix, anim){
+    suffix = suffix||''; if(!anim || reduce){ el.textContent = to+suffix; return; }
+    var t0=null; el.textContent = '0'+suffix;
+    requestAnimationFrame(function st(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/1100); el.textContent = Math.round(to*(1-Math.pow(1-k,3)))+suffix; if(k<1) requestAnimationFrame(st); });
+  }
+  var tip = $('spTip');
+  function bindTip(el, text){
+    function mv(e){ var x=(e.clientX||0)+14, y=(e.clientY||0)+14, w=tip.offsetWidth; if(x+w>innerWidth-8) x=innerWidth-w-8; tip.style.left=x+'px'; tip.style.top=y+'px'; }
+    el.addEventListener('mouseenter', function(e){ tip.textContent=text; tip.hidden=false; mv(e); });
+    el.addEventListener('mousemove', mv);
+    el.addEventListener('mouseleave', function(){ tip.hidden=true; });
+    el.addEventListener('focus', function(){ var r=el.getBoundingClientRect(); tip.textContent=text; tip.hidden=false; mv({clientX:r.left,clientY:r.bottom}); });
+    el.addEventListener('blur', function(){ tip.hidden=true; });
+  }
+  // animated stacked bar: parts [[cls,value,label]]
+  function stack(parts, total, anim, delay, widthPct){
+    var html = '<span class="sp-stack"'+(widthPct!=null?' style="width:'+widthPct+'%"':'')+'>' + parts.filter(function(p){return p[1];}).map(function(p){
+      var w = (p[1]/total*100)+'%';
+      return '<span class="sp-sg '+p[0]+'" tabindex="0" data-w="'+w+'" data-tip="'+esc(p[2])+'" style="width:'+(anim&&!reduce?'0':w)+'">'+p[1]+'</span>'; }).join('') + '</span>';
+    return html;
+  }
+  function growStacks(root, base){
+    root.querySelectorAll('.sp-sg').forEach(function(sg,i){
+      bindTip(sg, sg.dataset.tip);
+      if(sg.style.width==='0px' || sg.style.width==='0'){ later(function(){ sg.style.width = sg.dataset.w; }, (base||0) + i*70); }
+    });
+  }
+
+  var SUPS = Object.keys(D.suppliers);
+  function stats(sup){
+    var S = D.suppliers[sup], b = S.bugs;
+    return { S:S, T:S.totals, bugs:b, crit:b.filter(function(x){return x.sev==='Critical';}), hasState:b.some(function(x){return x.state;}),
+      open:b.filter(function(x){return OPEN[x.state];}).length, name:D.names[sup],
+      suite: ORDER.reduce(function(a,c){ return a + S.categories[c].suite; }, 0) };
+  }
+
+  /* compare strip + tabs (only with 2+ suppliers) */
+  var cur = SUPS[0];
+  if(SUPS.length < 2){ $('spCompare').hidden = true; $('spTabs').hidden = true;
+    var s0 = stats(cur); $('spTitle').textContent = s0.name+' '+D.feature+' results'; $('spLede').textContent = 'Test cases run by category, and the bugs reported'+(D.bugTracker?' in '+D.bugTracker:'')+' for '+cur+'.'; }
+  function drawCompare(anim){
+    $('spCompare').innerHTML = SUPS.map(function(sup){
+      var s = stats(sup);
+      return '<button type="button" class="sp-crow'+(sup===cur?' on':'')+'" data-acc="'+ACC[sup]+'" data-go="'+sup+'"><span class="nm">'+esc(s.name)+'<small>'+sup+' · '+s.T.run+' cases</small></span>'+
+        stack([['p',s.T.PASS,s.name+': '+s.T.PASS+' passed'],['f',s.T.FAIL,s.name+': '+s.T.FAIL+' failed'],['b',s.T.BLOCKED,s.name+': '+s.T.BLOCKED+' blocked']], s.T.run, anim)+
+        '<span class="rate"><span data-rate="'+Math.round(s.T.PASS/s.T.run*100)+'">'+Math.round(s.T.PASS/s.T.run*100)+'%</span><small>passed</small></span>'+
+        '<span class="sp-cbadge">'+tri+s.crit.length+' critical</span></button>';
+    }).join('');
+    growStacks($('spCompare'), 150);
+    $('spCompare').querySelectorAll('.sp-sg').forEach(function(sg){ sg.removeAttribute('tabindex'); });
+    $('spCompare').querySelectorAll('[data-rate]').forEach(function(el){ countUp(el, +el.dataset.rate, '%', anim); });
+    $('spCompare').querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.go, true); }); });
+  }
+  var tabs = $('spTabs');
+  SUPS.forEach(function(sup){
+    var b = document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.id='sptab-'+sup; b.dataset.sup = sup;
+    b.textContent = D.names[sup]; b.addEventListener('click', function(){ select(sup, true); });
+    tabs.appendChild(b);
+  });
+  tabs.addEventListener('keydown', function(e){
+    var i = SUPS.indexOf(cur);
+    if(e.key==='ArrowRight'){ select(SUPS[(i+1)%SUPS.length], true); $('sptab-'+cur).focus(); }
+    if(e.key==='ArrowLeft'){ select(SUPS[(i-1+SUPS.length)%SUPS.length], true); $('sptab-'+cur).focus(); }
+  });
+  function moveInd(){
+    var b = $('sptab-'+cur); if(!b) return; var ind = $('spInd');
+    ind.style.left = b.offsetLeft+'px'; ind.style.width = b.offsetWidth+'px';
+    tabs.setAttribute('data-acc', ACC[cur]);
+  }
+
+  /* panel */
+  var F;
+  function renderPanel(anim){
+    clearTimers();
+    var s = stats(cur), S = s.S, T = s.T, panel = $('spPanel');
+    panel.setAttribute('data-acc', ACC[cur]); panel.setAttribute('aria-labelledby','sptab-'+cur);
+    panel.classList.toggle('sp-anim', !!anim && !reduce);
+    var C = 2*Math.PI*80;
+    var kp = [['Test cases run',T.run,'/ '+s.suite,''],['Passed',T.PASS,'','var(--sp-pass)'],['Failed',T.FAIL,'','var(--sp-fail)'],['Blocked',T.BLOCKED,'','var(--sp-blocked)'],
+      ['Bugs reported',s.bugs.length,s.hasState?s.open+' open':'',''],['Critical bugs',s.crit.length,'','var(--sp-crit)']];
+    var maxSuite = Math.max.apply(null, ORDER.map(function(c){ return S.categories[c].suite; }));
+    var extra = Object.keys(S.byEp).filter(function(e){ return STEPS.indexOf(e)<0; }), all = STEPS.concat(extra);
+    var jmax = Math.max.apply(null, all.map(function(e){ return S.byEp[e]||0; }).concat([1]));
+    var tick = s.crit.map(function(b){ return '<span>'+tri+'ADO '+esc(b.id)+' · '+esc(b.endpoint)+' · '+esc(b.title)+'</span>'; }).join('');
+    var sevC = {Critical:0,Major:0,Minor:0}; s.bugs.forEach(function(b){ sevC[b.sev]=(sevC[b.sev]||0)+1; });
+
+    panel.innerHTML =
+      '<div class="sp-hero"><div style="display:grid;gap:10px">'+
+        '<span class="sp-eyebrow" style="color:var(--sa)">'+esc(D.feature)+' · QA results</span>'+
+        '<h3 class="sp-h">'+esc(s.name)+' <span>('+cur+')</span></h3>'+
+        '<p class="sp-lede">'+(T.run===s.suite ? 'All '+T.run : T.run+' of '+s.suite)+' active '+esc(D.feature)+' test cases were run against '+esc(s.name)+'. '+s.bugs.length+' bugs were reported'+(D.bugTracker?' in '+esc(D.bugTracker):'')+', '+s.crit.length+' of them critical.</p>'+
+        '<div class="sp-chips">'+(S.chips || D.chips || []).map(function(c){ return '<span class="sp-chip"><b>'+esc(c[0])+'</b> '+esc(c[1])+'</span>'; }).join('')+(S.runLabel?'<span class="sp-chip"><b>Runs</b> '+esc(S.runLabel)+'</span>':'')+'</div>'+
+      '</div><div class="sp-ring"><span class="sp-orbit" aria-hidden="true"><i></i></span><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bgc" cx="100" cy="100" r="80"/>'+
+        '<circle class="seg" data-v="'+T.PASS+'" cx="100" cy="100" r="80" stroke="var(--sp-pass)"/><circle class="seg" data-v="'+T.FAIL+'" cx="100" cy="100" r="80" stroke="var(--sp-fail)"/><circle class="seg" data-v="'+T.BLOCKED+'" cx="100" cy="100" r="80" stroke="var(--sp-blocked)"/></svg>'+
+        '<div class="mid"><b class="rate">0%</b><span>passed</span></div></div></div>'+
+
+      '<div class="sp-kpis">'+kp.map(function(k,i){ return '<div class="sp-kpi'+(i===5?' crit':'')+'" style="animation-delay:'+(i*0.08)+'s"><span class="n"><span data-n="'+k[1]+'">'+k[1]+'</span>'+(k[2]?'<small>'+esc(k[2])+'</small>':'')+'</span><span class="l">'+(k[3]?'<i style="background:'+k[3]+'"></i>':'')+k[0]+'</span></div>'; }).join('')+'</div>'+
+
+      '<div class="sp-block"><h4 class="sp-bh">Test cases run, by category: '+T.run+' of '+s.suite+'</h4><p class="sp-sub">One bar per category in <span class="sp-mono">'+esc(D.casesLabel||'the test-case folder')+'</span>; each test case counts once, with its latest verdict. Bar length follows the category size.</p>'+
+        '<div class="sp-legend"><span><i class="sp-sw" style="background:var(--sp-pass)"></i>Passed</span><span><i class="sp-sw" style="background:var(--sp-fail)"></i>Failed</span><span><i class="sp-sw" style="background:var(--sp-blocked)"></i>Blocked (data or environment)</span></div>'+
+        '<div class="sp-cats">'+ORDER.map(function(c,i){ var k=S.categories[c], nm=catName(c);
+          return '<div class="sp-cat" style="animation-delay:'+(i*0.06)+'s"><span class="nm">'+esc(nm)+(DESC[c]?'<small>'+esc(DESC[c])+'</small>':'')+'</span>'+
+            stack([['p',k.PASS||0,nm+': '+(k.PASS||0)+' of '+k.run+' passed'],['f',k.FAIL||0,nm+': '+(k.FAIL||0)+' of '+k.run+' failed'],['b',k.BLOCKED||0,nm+': '+(k.BLOCKED||0)+' of '+k.run+' blocked']], k.run, anim, 0, k.suite/maxSuite*100)+
+            '<span class="tot"><b>'+k.run+'</b> / '+k.suite+' run</span></div>'; }).join('')+'</div>'+
+        '<details class="sp-tv"><summary>Show as table</summary><div class="sp-scroll"><table class="sp-table"><tr><th>Category</th><th>In suite</th><th>Run</th><th>Passed</th><th>Failed</th><th>Blocked</th></tr>'+
+          ORDER.map(function(c){ var k=S.categories[c]; return '<tr><td>'+esc(catName(c))+'</td><td>'+k.suite+'</td><td>'+k.run+'</td><td>'+(k.PASS||0)+'</td><td>'+(k.FAIL||0)+'</td><td>'+(k.BLOCKED||0)+'</td></tr>'; }).join('')+
+          '<tr><td><b>Total</b></td><td><b>'+s.suite+'</b></td><td><b>'+T.run+'</b></td><td><b>'+T.PASS+'</b></td><td><b>'+T.FAIL+'</b></td><td><b>'+T.BLOCKED+'</b></td></tr></table></div></details></div>'+
+
+      '<div class="sp-block"><h4 class="sp-bh">Where the bugs are on the journey</h4><p class="sp-sub">Circle size follows the number of bugs on that step; the red tag counts the critical ones.</p>'+
+        '<div class="sp-jtrack" style="--n:'+all.length+'"><span class="sp-jline"></span><span class="sp-jfill"></span><span class="sp-jplane" aria-hidden="true">'+PLANE+'</span>'+
+        all.map(function(e,i){ var n=S.byEp[e]||0, c=s.bugs.filter(function(b){return b.endpoint===e && b.sev==='Critical';}).length, d = n ? Math.round(44+50*Math.sqrt(n/jmax)) : 30;
+          return '<div class="sp-jstep"><span class="sp-bub'+(c?' hc':'')+(anim&&!reduce?' wait':'')+'" tabindex="0" data-tip="'+esc(e)+': '+n+' bug'+(n===1?'':'s')+(c?', '+c+' critical':'')+'" style="--d:'+d+'px">'+n+(c?'<i>'+c+' crit</i>':'')+'</span>'+
+            '<span class="nm">'+esc(e)+'</span><span class="sub">'+(STEPS.indexOf(e)>=0?'Step '+(STEPS.indexOf(e)+1):'outside the '+STEPS.length+' steps')+'</span></div>'; }).join('')+'</div></div>'+
+
+      '<div class="sp-block cr"><h4 class="sp-bh">'+s.crit.length+' critical bugs'+(s.hasState?', '+s.crit.filter(function(b){return OPEN[b.state];}).length+' still open':'')+'</h4>'+
+        (D.criticalMeaning ? '<p class="sp-sub">'+esc(D.criticalMeaning)+'</p>' : '')+
+        '<div class="sp-ticker" aria-hidden="true"><div class="sp-tick-in" style="--dur:'+Math.max(30, s.crit.length*11)+'s">'+tick+'<span class="dup" style="display:contents">'+tick+'</span></div></div>'+
+        '<p class="sp-sub"><b>Click a card</b> to open the bug\'s description.</p>'+
+        '<div class="sp-crits">'+s.crit.map(function(b,i){ return '<article class="sp-card" tabindex="0" role="button" aria-haspopup="dialog" data-bug="'+esc(b.id)+'" style="animation-delay:'+(0.1+i*0.08)+'s"><div class="top"><span class="sp-siren" aria-hidden="true"></span>'+sevChip('Critical')+'<span class="sp-ep">'+esc(b.endpoint)+'</span>'+stChip(b.state)+'<span class="ado">ADO '+esc(b.id)+'</span></div><p>'+esc(b.title)+'</p><span class="sp-more">View details'+ARROW+'</span></article>'; }).join('')+'</div></div>'+
+
+      '<div class="sp-block"><h4 class="sp-bh">All '+s.bugs.length+' reported bugs</h4>'+
+        '<div class="sp-dist"><span>By severity</span>'+stack([['cr',sevC.Critical,sevC.Critical+' Critical'],['mj',sevC.Major,sevC.Major+' Major'],['mn',sevC.Minor,sevC.Minor+' Minor']], s.bugs.length, anim)+
+        (s.hasState ? '<span>By state</span>'+stack([['op',s.open,s.open+' open (New, Active or Pending)'],['cl',s.bugs.length-s.open,(s.bugs.length-s.open)+' closed']], s.bugs.length, anim) : '<span>By state</span><span class="sp-sub">The bug sheet has no state column.</span>')+'</div>'+
+        '<div class="sp-filters"><div class="sp-seg" id="spFSev" role="group" aria-label="Severity"></div><div class="sp-seg" id="spFState" role="group" aria-label="State"></div>'+
+        '<input class="sp-search" id="spQ-'+cur+'" type="search" placeholder="Search title or ID" aria-label="Search bugs"></div>'+
+        '<ul class="sp-list" id="spList"></ul>'+
+        '<p class="sp-note">'+(S.sevSource==='sheet' ? 'Severity comes from the bug sheet\'s Severity column' + (S.sevOverrides ? ', with '+S.sevOverrides+' QA override'+(S.sevOverrides===1?'':'s') : '') + '.' :
+          'Severity is a QA classification for this review: the bug sheet has no severity column'+(s.hasState?'':' and no state column')+'.')+(D.severityRule?' '+esc(D.severityRule):'')+'</p></div>';
+
+    // ring
+    var off = 0;
+    panel.querySelectorAll('.sp-ring .seg').forEach(function(el){
+      var len = (+el.dataset.v)/T.run*C; el.style.strokeDashoffset = -off; off += len;
+      if(anim && !reduce){ el.style.strokeDasharray = '0 '+C; later(function(){ el.style.strokeDasharray = len+' '+C; }, 200); }
+      else el.style.strokeDasharray = len+' '+C;
+    });
+    countUp(panel.querySelector('.sp-ring .rate'), Math.round(T.PASS/T.run*100), '%', anim);
+    panel.querySelectorAll('.sp-kpis [data-n]').forEach(function(el){ countUp(el, +el.dataset.n, '', anim); });
+    growStacks(panel, 300);
+    panel.querySelectorAll('.sp-bub').forEach(function(b){ bindTip(b, b.dataset.tip); });
+    // plane journey
+    var plane = panel.querySelector('.sp-jplane'), fill = panel.querySelector('.sp-jfill'), bubs = panel.querySelectorAll('.sp-bub');
+    function fly(){
+      if(reduce){ plane.style.left='92%'; fill.style.width='84%'; return; }
+      plane.style.transition='none'; fill.style.transition='none'; plane.style.left='8%'; fill.style.width='0';
+      void plane.offsetWidth; plane.style.transition=''; fill.style.transition='';
+      plane.style.left='92%'; fill.style.width='84%';
+      bubs.forEach(function(b,i){ later(function(){ b.classList.remove('wait'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }, 2600*(i/Math.max(1,bubs.length-1))); });
+    }
+    if(anim) fly(); else { plane.style.left='92%'; fill.style.width='84%'; }
+    panel.querySelector('.sp-jtrack').addEventListener('click', function(){ bubs.forEach(function(b){ b.classList.add('wait'); }); fly(); });
+
+    // filters
+    F = {sev:'All', state:'All', q:''};
+    function seg(box, opts, key, counts){
+      box.innerHTML = opts.map(function(o){ return '<button type="button" data-v="'+o+'" aria-pressed="'+(o==='All')+'">'+o+(counts?' ('+counts[o]+')':'')+'</button>'; }).join('');
+      box.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
+        box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); }); F[key]=b.dataset.v; renderBugs(s); });
+    }
+    seg($('spFSev'), ['All','Critical','Major','Minor'], 'sev', {All:s.bugs.length, Critical:sevC.Critical, Major:sevC.Major, Minor:sevC.Minor});
+    if(s.hasState) seg($('spFState'), ['All','Open','Closed'], 'state', {All:s.bugs.length, Open:s.open, Closed:s.bugs.length-s.open}); else $('spFState').hidden = true;
+    $('spQ-'+cur).addEventListener('input', function(){ F.q=this.value.trim().toLowerCase(); renderBugs(s); });
+    renderBugs(s);
+  }
+  var rank = {Critical:0, Major:1, Minor:2};
+  function renderBugs(s){
+    var list = s.bugs.filter(function(b){
+      if(F.sev!=='All' && b.sev!==F.sev) return false;
+      if(F.state==='Open' && !OPEN[b.state]) return false;
+      if(F.state==='Closed' && OPEN[b.state]) return false;
+      if(F.q && (b.title+' '+b.id).toLowerCase().indexOf(F.q)<0) return false;
+      return true;
+    }).sort(function(a,b){ return (rank[a.sev]-rank[b.sev]) || (STEPS.indexOf(a.endpoint)-STEPS.indexOf(b.endpoint)); });
+    $('spList').innerHTML = list.length ? list.map(function(b,i){
+      var click = b.sev==='Critical' ? ' tabindex="0" role="button" aria-haspopup="dialog" data-bug="'+esc(b.id)+'"' : '';
+      return '<li class="sp-bug show '+b.sev+'"'+click+' style="animation-delay:'+Math.min(i*35,700)+'ms"><span class="id">'+esc(b.id)+'</span><span>'+sevChip(b.sev)+'</span><span class="ttl">'+esc(b.title)+'</span><span class="meta"><span class="sp-ep">'+esc(b.endpoint)+'</span>'+stChip(b.state)+'</span></li>';
+    }).join('') : '<li class="sp-empty">No bugs match these filters.</li>';
+  }
+
+  function select(sup, anim){
+    cur = sup;
+    SUPS.forEach(function(x){ var b=$('sptab-'+x); if(b){ b.setAttribute('aria-selected', x===sup?'true':'false'); b.tabIndex = x===sup?0:-1; } });
+    $('spCompare').querySelectorAll('.sp-crow').forEach(function(r){ r.classList.toggle('on', r.dataset.go===sup); });
+    moveInd(); renderPanel(anim);
+  }
+
+  /* ---------- critical bug pop-up ---------- */
+  var modal = $('spModal'), mcard = $('spMCard'), mList = [], mIdx = 0, mOrigin = null;
+  var WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1zM11 9v6h2V9zm0 8v2h2v-2z"/></svg>';
+  var XSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function steps(a){ return '<ol class="sp-steps">'+a.map(function(x,i){ return '<li style="animation-delay:'+(0.2+i*0.06)+'s">'+esc(x)+'</li>'; }).join('')+'</ol>'; }
+  function bugBody(b){
+    var d = b.detail || {}, h = '';
+    if(d.plain) h += '<div class="sp-msec plain"><h5>In plain words</h5><p>'+esc(d.plain)+'</p></div>';
+    if(d.why) h += '<div class="sp-msec why"><h5>Why it is critical</h5><p>'+esc(d.why)+'</p></div>';
+    if(d.source==='report' || d.source==='sheet'){
+      if(d.description) h += '<div class="sp-msec"><h5>Description</h5><p>'+esc(d.description)+'</p></div>';
+      if(d.steps && d.steps.length) h += '<div class="sp-msec"><h5>Steps to reproduce</h5>'+steps(d.steps)+'</div>';
+      if(d.actual || d.expected) h += '<div class="sp-ae'+(d.actual && d.expected ? '' : ' single')+'">'+(d.actual?'<div class="a"><h5>Actual result</h5><p>'+esc(d.actual)+'</p></div>':'')+(d.expected?'<div class="e"><h5>Expected result</h5><p>'+esc(d.expected)+'</p></div>':'')+'</div>';
+      if(d.impact) h += '<div class="sp-msec"><h5>Impact</h5><p>'+esc(d.impact)+'</p></div>';
+    }
+    if(d.testcase){ var t = d.testcase;
+      h += '<div class="sp-msec"><h5>'+esc(t.label)+'</h5><div class="sp-tc"><p><span class="id">'+esc(t.id)+'</span> '+esc(t.title)+'</p>'+steps(t.steps)+
+        '<div class="sp-ae single"><div class="e"><h5>Expected result</h5><p>'+esc(t.expected)+'</p></div></div><span class="sp-rule">Rule source: '+esc(t.rule)+'</span></div></div>';
+    }
+    if(d.caveat) h += '<div class="sp-caveat">'+WARN+'<span>'+esc(d.caveat)+'</span></div>';
+    var where = D.bugTracker ? esc(D.bugTracker)+', work item '+esc(b.id) : 'the bug tracker, item '+esc(b.id);
+    if(d.source!=='report' && d.source!=='sheet') h += '<p class="sp-missing">The exported bug sheet has only the title. The full description, repro steps and evidence are in '+where+'.</p>';
+    if(!b.detail) h = '<p class="sp-missing">No description is available for this bug in the exported sheet. See '+where+'.</p>';
+    return h;
+  }
+  function S0sev(b){ return b.sevFrom || D.suppliers[cur].sevSource || 'qa'; }
+  function fillModal(dir){
+    var b = mList[mIdx], d = b.detail || {};
+    mcard.innerHTML =
+      '<header class="sp-mhead"><div class="top"><span class="sp-siren" aria-hidden="true"></span>'+sevChip(b.sev)+'<span class="sp-ep">'+esc(b.endpoint)+'</span>'+stChip(b.state)+'<span class="ado">ADO '+esc(b.id)+' · '+esc(D.names[cur])+'</span></div>'+
+        '<h3 id="spMTitle">'+esc(b.title)+'</h3><button type="button" class="sp-mx" data-close aria-label="Close">'+XSVG+'</button></header>'+
+      '<div class="sp-mbody'+(dir?' in-'+dir:'')+'">'+bugBody(b)+'</div>'+
+      '<footer class="sp-mfoot"><span class="src">'+(d.source==='report' ? 'Source: QA bug report <code>'+esc(d.file)+'</code>.' : d.source==='sheet' ? 'Source: the bug sheet\'s description columns.' :'Source: bug sheet title'+(d.testcase?' and the test case in <code>'+esc(D.casesLabel||'the test-case folder')+'</code>':'')+'.')+(S0sev(b)==='sheet'?' Severity from the bug sheet.':' Severity is a QA classification.')+'</span>'+
+        (mList.length>1 ? '<span class="sp-mnav"><button type="button" data-nav="-1">← Previous</button><span>'+(mIdx+1)+' / '+mList.length+'</span><button type="button" data-nav="1">Next →</button></span>' : '')+'</footer>';
+    mcard.scrollTop = 0;
+  }
+  function openBug(id, origin){
+    var s = stats(cur);
+    mList = s.crit.length ? s.crit : s.bugs;
+    mIdx = Math.max(0, mList.findIndex(function(b){ return String(b.id)===String(id); }));
+    if(mList[mIdx] && String(mList[mIdx].id)!==String(id)){ var one = s.bugs.filter(function(b){ return String(b.id)===String(id); }); if(one.length){ mList = one; mIdx = 0; } }
+    mOrigin = origin || null;
+    modal.setAttribute('data-acc', ACC[cur]);
+    fillModal('');
+    modal.hidden = false; modal.classList.remove('closing'); modal.classList.add('open');
+    if(origin && !reduce){
+      var r = origin.getBoundingClientRect(), c = mcard.getBoundingClientRect();
+      mcard.style.transformOrigin = (r.left + r.width/2 - c.left)+'px '+(r.top + r.height/2 - c.top)+'px';
+    }
+    document.documentElement.style.overflow = 'hidden';
+    var x = mcard.querySelector('.sp-mx'); if(x) x.focus();
+  }
+  function closeModal(){
+    if(modal.hidden) return;
+    function done(){ modal.hidden = true; modal.classList.remove('open','closing'); document.documentElement.style.overflow = ''; if(mOrigin && document.body.contains(mOrigin)) mOrigin.focus(); }
+    if(reduce){ done(); return; }
+    modal.classList.remove('open'); modal.classList.add('closing'); setTimeout(done, 220);
+  }
+  function nav(step){ mIdx = (mIdx + step + mList.length) % mList.length; fillModal(step>0?'r':'l'); var x = mcard.querySelector('[data-nav="'+step+'"]'); if(x) x.focus(); }
+  modal.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]')) return closeModal();
+    var n = e.target.closest('[data-nav]'); if(n) nav(+n.dataset.nav);
+  });
+  document.addEventListener('keydown', function(e){
+    if(modal.hidden) return;
+    if(e.key==='Escape'){ e.preventDefault(); closeModal(); }
+    else if(e.key==='ArrowRight' && mList.length>1 && !/INPUT|TEXTAREA/.test(e.target.tagName)) nav(1);
+    else if(e.key==='ArrowLeft' && mList.length>1 && !/INPUT|TEXTAREA/.test(e.target.tagName)) nav(-1);
+    else if(e.key==='Tab'){
+      var f = mcard.querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])'); if(!f.length) return;
+      var first = f[0], last = f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  $('spPanel').addEventListener('click', function(e){ var t = e.target.closest('[data-bug]'); if(t) openBug(t.dataset.bug, t); });
+  $('spPanel').addEventListener('keydown', function(e){ if(e.key!=='Enter' && e.key!==' ') return; var t = e.target.closest('[data-bug]'); if(t && t===e.target){ e.preventDefault(); openBug(t.dataset.bug, t); } });
+
+  drawCompare(false); select(cur, false);
+  window.addEventListener('resize', moveInd);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+  if('IntersectionObserver' in window){
+    var seen = false, io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && !seen){ seen = true; io.disconnect(); drawCompare(true); renderPanel(true); } }); }, {rootMargin:'0px 0px -15% 0px'});
+    io.observe($('results'));
+  }
+})();
+</script>
+<!--SP-JS-END-->

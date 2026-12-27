@@ -4,7 +4,7 @@ Reference material for the `generate-test-cases` skill. Match this shape and lev
 copy the specifics.
 
 **Two things must match exactly what the project actually produces and consumes** — verified against
-`NDC_Integration/TestCases/TestCases_V1.csv` / `TestCases_V2.csv` (the real, currently-in-use
+`NDC_Integration/TestCases/_Generic/TestCases_V1.csv` / `TestCases_V2.csv` (the real, currently-in-use
 deliverables, rendered onward by `ConvertTo-Html.ps1` into the stakeholder-facing HTML report) and
 `references/Sample_Test_Cases.md` (a real export of this team's Azure DevOps Test Case work items,
 showing the house title convention). Generating a differently-shaped file or a differently-styled
@@ -24,6 +24,13 @@ Preconditions, Steps / Endpoint Chain, Expected Result, SpecReference, Notes, St
 - `Risk` = `High` / `Medium` / `Low` / a hyphenated blend already seen in practice (`Low-Med`) — pick
   the closest single word when unsure; don't invent new risk vocabulary.
 - All other columns map 1:1 to the Field list below.
+- **Output contract** (Enhancement Plan Step 5): the machine-readable version of these rules is
+  `.claude/Skills/_shared/contracts/testcase-csv.contract.json`. Check every new file with
+  `node .claude/Skills/_shared/scripts/validate-csv.js <file.csv> --new`. It enforces the column
+  order, unique IDs matching the ID scheme below, the eight §8.1 categories, allowed
+  Priority/Risk/Status values, a concrete Expected Result, and a `SpecReference` written with `§`
+  (`§2.1`, `§5.4 #43`) that names a real SPEC.md section, or `AC-nn` / `AN#n` / `out-of-SPEC` for
+  user-story scope. Title style is a warning only.
 
 ## ID scheme
 
@@ -32,7 +39,7 @@ Preconditions, Steps / Endpoint Chain, Expected Result, SpecReference, Notes, St
     `SEATMAP`, `FARECHECK`, `BOOK`, `HOLD`, `RETRIEVE`, `FCAH`, `BOOKAFTERHOLD`, `CANCELHOLD`, `VOID`)
     or a capability-confirmation scope (`CAPCHECK-<Supplier>`).
   - `CATEGORY` = `POS` (positive), `NEG` (negative), `BND` (boundary), `VAL` (validation), `BIZ`
-    (business rule), `SEC` (security), `INT` (integration), `REG` (regression).
+    (business rule), `SEC` (security), `INT` (integration), `REG` (regression), `CRE` (creative).
   - `seq` = zero-padded 2-digit sequence within that scope+category.
   - Examples: `TC-SEARCH-NEG-01`, `TC-BOOK-SEC-02`, `TC-CAPCHECK-GLC-01`.
 - **Flow-level** (`RowType: Flow`): `FLOW-<Version>-<NN>` where `NN` is the flow's own zero-padded
@@ -78,7 +85,7 @@ Examples pulled from real entries: `[Search] [Request] Check for Missing "creden
 |---|---|
 | ID | Per the ID scheme above. |
 | Title | Per the naming convention above — states the condition under test, tagged by scope and side. |
-| Category | One of the eight from SPEC.md §8.1/§8.2. |
+| Category | One of the eight from SPEC.md §8.1/§8.2, or `Creative` (see SKILL.md step 2). |
 | SpecReference | Section(s) this case is derived from — e.g. `§2.1`, `§5.4 #43`, `§4.4`. |
 | Version | V1 / V2 / Both. |
 | Priority | High/Medium/Low, per SPEC.md §8.4's ordering (defects+security first, smoke second, capability-conflict confirmations third, etc.). |

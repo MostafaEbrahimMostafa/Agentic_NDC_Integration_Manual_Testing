@@ -1,6 +1,6 @@
 <!--
-  Fixed structure for a single bug report — NDC_Integration/Artifacts/BugReports/<slug>/BUG-<NN>_
-  <API_NAME>_<FIELD_NAME>.md. One of these per defect (`finding` line with kind:"defect"). Populate
+  Fixed structure for a single bug report — NDC_Integration/Artifacts/BugReports/<slug>/BUG-<NN>_<API_NAME>_<FIELD_NAME>/
+  BUG-<NN>_<API_NAME>_<FIELD_NAME>.md (next to a requests-responses/ folder of JSON files). One of these per defect (`finding` line with kind:"defect"). Populate
   the placeholders, don't redesign the section headings, their emojis, or their order — this is a
   fixed house format.
 
@@ -10,7 +10,7 @@
     <SUPPLIER>            e.g. SUP_A
     <API_NAME>            the specific endpoint, e.g. FareConfirm, Book
     <FIELD_NAME>          the exact response field at fault, e.g. holdExpirationDate
-    <FLOW_STEPS>          ordered call sequence needed to reproduce
+    <FLOW_STEPS>          every call of the one test case, first call (Search) to end of flow; failing call marked
     <EXPECTED_VALUE>      an example valid value, not just "not null"
     <BASE_URL>            run_start.baseUrl
     <ENVIRONMENT>         run_start.environment
@@ -62,6 +62,7 @@ consumers.
 - **Environment:** `<ENVIRONMENT>`
 - **Credentials Selector:** `<CREDENTIAL_SELECTOR>`
 - **Correlation ID:** `<CORRELATION_ID>`
+- **Registry ID:** `<GLOBAL_ID>` (`NDC_Integration/Artifacts/Registry/Bug_Registry.csv`)
 
 ## 📊 Severity
 
@@ -86,8 +87,26 @@ this severity, per SKILL.md's heuristic>.
 }
 ```
 
+## 📁 Request / response files
+
+Full request and response bodies (x-api-key redacted; raw supplier payloads redacted per SPEC.md 7.14) are in the `requests-responses/` folder next to this file:
+
+- `01_<label>_request.json` / `01_<label>_response.json` — <label>, `<endpoint path>`, HTTP <status>
+
+<!-- One line per pair, in call order. Folder layout and naming are in SKILL.md, "Where output goes". -->
+
 ## 💥 Impact
 
 <One paragraph tying the missing/incorrect field to what actually breaks for a consumer of this API
 — a downstream system, another test case, the traveler-facing flow, manual cleanup/expiry tracking,
 etc. Be concrete, not generic.>
+
+<!-- OPTIONAL. Keep this section only when there is useful context that fits no section above
+     (Output contract O-6). Delete it otherwise. No other extra sections are allowed. -->
+## 📝 Observations
+
+<Free text: related behaviour seen nearby, open questions for the dev team.>
+
+<!-- Output contract (.claude/Skills/_shared/Output_Contracts.md, contracts/bug-report.contract.json):
+     at most 120 lines and 40 lines per code block; no <PLACEHOLDER> or HTML comment may remain in the
+     filed report. Check: node .claude/Skills/_shared/scripts/validate-output.js <run folder> -->

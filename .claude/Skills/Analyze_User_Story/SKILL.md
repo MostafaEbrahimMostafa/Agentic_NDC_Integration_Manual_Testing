@@ -37,6 +37,17 @@ straight to test-case writing from a vague AC is how a suite ends up testing the
 - [references/ambiguity-checklist.md](references/ambiguity-checklist.md) — the seven ambiguity
   categories to check every AC against, plus a fully worked example against the real
   `SeatMap_UserStory.md` file in this repo. Calibrate detail level and question style against it.
+- **AI guardrails** ([`../_shared/AI_Guardrails.md`](../_shared/AI_Guardrails.md), G-1/G-3): every AC
+  mapping cites the SPEC section and labels its basis `SPEC` / `LIVE-CONFIRMED` / `INFERRED`. An AC
+  mapped onto a SPEC line marked `INFERRED`/`UNKNOWN` is ambiguous, not "covered". Never fill a gap
+  from another supplier's behaviour. The Testable Scope keeps these labels so test generation does
+  not treat assumptions as facts (KB L-05).
+- **Output contract** ([`../_shared/Output_Contracts.md`](../_shared/Output_Contracts.md)): the
+  analysis opens with a short summary that names the covered, ambiguous and out-of-scope ACs and the
+  blocking questions, before the per-AC detail (O-1). Name them; do not type totals (O-2). Generated test cases cite a Requirement mapping row as
+  `AN#<row #>` in `SpecReference`, so keep the `#` column stable across revisions; append new rows
+  instead of renumbering (O-4). If a Word copy
+  is wanted, render it with `render-docx.js <analysis>.md` and validate it with `--source`.
 
 ## Inputs
 
@@ -92,7 +103,7 @@ straight to test-case writing from a vague AC is how a suite ends up testing the
 ## Output
 
 - Save the analysis to
-  `NDC_Integration/Artifacts/UserStoryAnalysis/<StoryName>_Analysis.md` (derive `<StoryName>` from the
+  `NDC_Integration/Artifacts/Analysis/UserStoryAnalysis/<StoryName>_Analysis.md` (derive `<StoryName>` from the
   source file's own name, e.g. `SeatMap_UserStory.md` → `SeatMap_Analysis.md`).
 - Present the same content in-conversation as well — don't make the user open the file to see what was
   just produced.
